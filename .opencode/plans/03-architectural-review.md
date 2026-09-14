@@ -25,8 +25,9 @@ Adicionar no `frontend/AGENTS.md` tabela:
 | hooks | Query keys, invalidate, toast | `fetch` direto sem `lib/api`, `prisma.*` |
 
 ### 2. Regra de verificação (sem tooling novo)
-- `rg "from '@/lib/prisma'" src --glob '!src/services/**' --glob '!src/lib/prisma.ts'` deve retornar vazio (exceto `auth.ts` se usar).
-- Se vazar, mover para service.
+- `rg "prisma\." src/app/api` deve retornar vazio (rotas nunca tocam o banco direto).
+- Exceções de leitura aceitas em Server Components (`src/app/layout.tsx`, `src/app/admin/page.tsx`, `contact-map.tsx`) e infra (`src/lib/media.ts`, `auth.ts`) — documentadas no `frontend/AGENTS.md`. Escritas sempre via `services/`.
+- Se uma rota nova precisar de `prisma`, mover para service.
 
 ### 3. `lib/` — só classificar no doc (sem mover arquivos)
 - client+server: `utils.ts`, `password.ts`, `utils-date.ts`
@@ -45,5 +46,5 @@ npx tsc --noEmit
 npm run lint
 ```
 Checklist:
-- [ ] Zero `prisma.*` fora de `services/` (exceto singleton/auth)
+- [ ] Zero `prisma.*` em `src/app/api/` (escritas só em `services/`; leituras em Server Components documentadas como exceção)
 - [ ] Contrato documentado e sem contradição com skills

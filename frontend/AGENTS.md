@@ -281,10 +281,26 @@ Filtros usam URL searchParams (não useState). O hook retorna os filtros como pa
 - Validação Zod com `safeParse` + `validationError(error)` para retornar erros estruturados (`{ error, fields }` status 400)
 - DELETE usa `protectedApiHandler` sem role — qualquer usuário autenticado pode deletar
 - Exceção: entidade User — todo o CRUD requer `{ role: 'ADMIN' }`
-- Sempre validar o body com Zod antes de chamar o Prisma
+- Sempre validar o body com Zod antes de chamar o service
 - Params de rota dinâmica são assíncronos no Next.js 16: `{ params }: { params: Promise<{ id: string }> }` — sempre fazer `const { id } = await params`
 - DELETE retorna `new NextResponse(null, { status: 204 })`
 - POST retorna `{ status: 201 }`
+
+### Contrato das camadas
+
+| Camada | Pode | Não pode |
+|---|---|---|
+| `src/app/api/**/route.ts` | auth, Zod, status code, delegar ao service | `prisma.*`, regra de negócio, `$transaction` |
+| `src/services/*.service.ts` | `prisma.*`, `BusinessError`, `$transaction` | `NextResponse`, `fetch`, toast |
+| `src/lib/api/*.ts` | `fetch` wrappers | `prisma.*`, `useQuery` |
+| `src/hooks/**/queries.ts` | query key factory, `queryOptions`, invalidate, toast | `fetch` direto sem `lib/api`, `prisma.*` |
+
+- `prisma.*` de **escrita** só existe em `src/services/` (exceto o singleton `src/lib/prisma.ts` e `auth.ts`, que o adapter exige).
+- Exceções de **leitura** aceitas e idiomáticas no App Router (Server Components): `src/app/layout.tsx` e `src/app/admin/page.tsx` (dashboard agregações via `Promise.all`), `contact-map.tsx` (singleton SiteSettings). Prefira services quando a query for reutilizada por rota API.
+- Infra compartilhada: `src/lib/media.ts` (`cleanupOrphanedMedia`) é helper server usado pelos services — não é vazamento.
+- Verificação: `rg "prisma\." src/app/api` deve retornar vazio (rotas nunca tocam o banco direto).
+- Exceção aparente que NÃO vaza: `teamMember.update({ areas: { deleteMany: {}, create } })` é nested-write atômico em 1 statement.
+- `src/lib/` mistura client+server por natureza do Next.js: client+server (`utils.ts`, `password.ts`, `utils-date.ts`), client (`sanitize.ts`, `area-icon-map.ts`, `animal-labels.ts`), server (`prisma.ts`, `resend.ts`, `r2.ts`, `api-handler.ts`, `pagination.ts`) — não mover, só respeitar o contexto de importação.
 
 ### TanStack Query v5
 
