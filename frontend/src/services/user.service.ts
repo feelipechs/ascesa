@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma'
 import { hashPassword } from '@/lib/password'
 import { calculatePaginationMeta } from '@/lib/pagination'
+import type { Prisma } from '@/generated/prisma/client'
 
 const userSelect = {
   id: true,
@@ -50,8 +51,35 @@ export const UserService = {
     })
   },
 
-  async update(id: string, data: Record<string, unknown>) {
+  async update(id: string, data: Prisma.UserUpdateInput) {
     return prisma.user.update({ where: { id }, data, select: userSelect })
+  },
+
+  /**
+   * Atualiza dados do usuário + senha (Account) de forma atômica.
+   * Rota só valida (Zod) e delega — nunca usa `prisma.*` direto.
+   */
+  async updateWithPassword(id: string, data: Prisma.UserUpdateInput, password?: string) {
+    if (!password) {
+      return prisma.user.update({ where: { id }, data, select: userSelect })
+    }
+    const hashedPassword = await hashPassword(password)
+    return prisma.$transaction(async (tx) => {
+      const account = await tx.account.findFirst({
+        where: { userId: id, providerId: 'credential' },
+      })
+      if (account) {
+        await tx.account.update({
+          where: { id: account.id },
+          data: { password: hashedPassword },
+        })
+      } else {
+        await tx.account.create({
+          data: { userId: id, providerId: 'credential', accountId: id, password: hashedPassword },
+        })
+      }
+      return tx.user.update({ where: { id }, data, select: userSelect })
+    })
   },
 
   async delete(id: string) {

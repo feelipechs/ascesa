@@ -22,3 +22,18 @@ export const publicRegistrationSchema = z.object({
 export type CreateRegistrationInput = z.infer<typeof createRegistrationSchema>
 export type UpdateRegistrationInput = z.infer<typeof updateRegistrationSchema>
 export type PublicRegistrationInput = z.infer<typeof publicRegistrationSchema>
+
+export const batchUpdateRegistrationSchema = z.object({
+  projectId: z.string().min(1, 'Projeto obrigatório'),
+  updates: z
+    .array(
+      z.object({
+        id: z.string().min(1, 'Inscrição obrigatória'),
+        status: z.enum(['PENDING', 'APPROVED', 'REJECTED'], { message: 'Status inválido' }),
+      }),
+    )
+    .min(1, 'Nenhuma alteração a salvar')
+    .max(100, 'Máximo 100 inscrições por lote'),
+})
+
+export type BatchUpdateRegistrationInput = z.infer<typeof batchUpdateRegistrationSchema>

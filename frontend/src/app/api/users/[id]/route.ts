@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { protectedApiHandler, validationError } from '@/lib/api-handler'
 import { updateUserSchema } from '@/schemas/user.schema'
-import { hashPassword } from '@/lib/password'
 import { UserService } from '@/services/user.service'
-import { prisma } from '@/lib/prisma'
+import type { Prisma } from '@/generated/prisma/client'
 import { Role } from '@/generated/prisma/enums'
 
 type Params = { params: Promise<{ id: string }> }
@@ -51,29 +50,9 @@ export async function PUT(req: NextRequest, { params }: Params) {
     }
 
     const { password, ...userData } = parsed.data
-    const data: Record<string, unknown> = { ...userData }
+    const data: Prisma.UserUpdateInput = { ...userData }
 
-    if (password) {
-      const hashedPassword = await hashPassword(password)
-      const account = await UserService.findAccount(id)
-      if (account) {
-        await prisma.account.update({
-          where: { id: account.id },
-          data: { password: hashedPassword },
-        })
-      } else {
-        await prisma.account.create({
-          data: {
-            userId: id,
-            providerId: 'credential',
-            accountId: id,
-            password: hashedPassword,
-          },
-        })
-      }
-    }
-
-    const user = await UserService.update(id, data)
+    const user = await UserService.updateWithPassword(id, data, password)
     return NextResponse.json(user)
   })
 }

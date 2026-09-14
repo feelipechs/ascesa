@@ -30,6 +30,7 @@ type RegistrationRow = {
 type ProjectVolunteersSheetProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
+  projectId: string
   projectTitle: string
   registrations: RegistrationRow[]
 }
@@ -37,11 +38,12 @@ type ProjectVolunteersSheetProps = {
 export function ProjectVolunteersSheet({
   open,
   onOpenChange,
+  projectId,
   projectTitle,
   registrations,
 }: ProjectVolunteersSheetProps) {
   const [pendingChanges, setPendingChanges] = useState<Record<string, string>>({})
-  const { updateStatus, remove } = useRegistrationMutations()
+  const { updateManyStatus, remove } = useRegistrationMutations()
   const [isSaving, setIsSaving] = useState(false)
   const [deletingRegistration, setDeletingRegistration] = useState<null | { id: string; name: string }>(null)
 
@@ -53,32 +55,36 @@ export function ProjectVolunteersSheet({
 
   async function handleSave() {
     setIsSaving(true)
-    let successCount = 0
-    let errorCount = 0
 
-    for (const [id, status] of Object.entries(pendingChanges)) {
-      try {
-        await updateStatus.mutateAsync({ id, data: { status } })
-        successCount++
-      } catch (error) {
-        errorCount++
-        console.error(`Falha ao atualizar inscrição ${id}:`, error)
+    const updates = Object.entries(pendingChanges).map(([id, status]) => ({
+      id,
+      status: status as 'PENDING' | 'APPROVED' | 'REJECTED',
+    }))
+
+    try {
+      // RF_F2: lote atômico — tudo-ou-nada no DB (7.1.1). Em falha de DB,
+      // pendingChanges é mantido para o admin tentar de novo.
+      const result = await updateManyStatus.mutateAsync({ projectId, updates })
+      const failedEmails = result.notifyFailures.map((f) => f.email).join(', ')
+      const total = result.updated.length
+      setPendingChanges({})
+
+      if (result.notifyFailures.length === 0) {
+        toast.success(`${total} inscrição(ões) atualizada(s) e notificação(ões) enviada(s).`)
+      } else {
+        // 8.1.1: status persistido, mas avisa quem não foi notificado.
+        toast.warning(`${total} atualizada(s), ${result.notifyFailures.length} sem notificação.`, {
+          description: `Não notificados: ${failedEmails}`,
+        })
       }
-    }
-
-    setIsSaving(false)
-    setPendingChanges({})
-
-    if (errorCount === 0) {
-      toast.success(`${successCount} inscrição(ões) atualizada(s) e notificação(ões) enviada(s).`)
-    } else {
-      toast.warning(`${successCount} atualizada(s), ${errorCount} com erro.`, {
-        description: 'Algumas notificações podem não ter sido enviadas.',
-      })
-    }
-
-    if (errorCount < Object.keys(pendingChanges).length) {
       onOpenChange(false)
+    } catch (error) {
+      console.error('Falha ao salvar lote de inscrições:', error)
+      toast.error('Falha ao salvar alterações.', {
+        description: 'Nenhuma inscrição foi alterada. Tente novamente.',
+      })
+    } finally {
+      setIsSaving(false)
     }
   }
 

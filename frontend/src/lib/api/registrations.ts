@@ -1,4 +1,10 @@
 import type { Registration, RegistrationWithIncludes, RegistrationFilters, PaginatedResponse } from '@/types'
+import type { BatchUpdateRegistrationInput } from '@/schemas/registration.schema'
+
+export type BatchUpdateResult = {
+  updated: (RegistrationWithIncludes | (Registration & { emailFailed?: boolean }))[]
+  notifyFailures: { registrationId: string; email: string }[]
+}
 
 export const RegistrationsApi = {
   async findAll(filters?: RegistrationFilters): Promise<PaginatedResponse<RegistrationWithIncludes>> {
@@ -48,6 +54,19 @@ export const RegistrationsApi = {
     if (!res.ok) {
       const body = await res.json().catch(() => ({}))
       throw new Error(body.error || 'Falha ao atualizar inscrição')
+    }
+    return res.json()
+  },
+
+  async updateManyStatus(data: BatchUpdateRegistrationInput): Promise<BatchUpdateResult> {
+    const res = await fetch('/api/registrations/batch', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    })
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}))
+      throw new Error(body.error || 'Falha ao atualizar inscrições')
     }
     return res.json()
   },

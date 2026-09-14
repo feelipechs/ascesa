@@ -2,12 +2,41 @@ import { prisma } from '@/lib/prisma'
 import { calculatePaginationMeta } from '@/lib/pagination'
 import { BusinessError } from '@/lib/api-handler'
 import type { Prisma } from '@/generated/prisma/client'
-import type { UpdateRegistrationInput, PublicRegistrationInput } from '@/schemas/registration.schema'
-import { VolunteerService } from './volunteer.service'
+import type {
+  UpdateRegistrationInput,
+  PublicRegistrationInput,
+  BatchUpdateRegistrationInput,
+} from '@/schemas/registration.schema'
 import { EmailService } from './email.service'
 import type { RegistrationFilters } from '@/types'
 
 const DEFAULT_LIMIT = 12
+
+const registrationWithRelations = {
+  volunteer: { select: { name: true, email: true } },
+  project: { select: { title: true } },
+} as const
+
+type StatusUpdate = BatchUpdateRegistrationInput['updates'][number]
+
+async function sendStatusEmail(
+  status: StatusUpdate['status'],
+  to: string,
+  volunteerName: string,
+  projectTitle: string,
+): Promise<boolean> {
+  try {
+    if (status === 'APPROVED') {
+      await EmailService.sendApprovedEmail({ to, volunteerName, projectTitle })
+    } else if (status === 'REJECTED') {
+      await EmailService.sendRejectedEmail({ to, volunteerName, projectTitle })
+    }
+    return false
+  } catch (err) {
+    console.error('Falha ao enviar email de status:', err)
+    return true
+  }
+}
 
 export const RegistrationService = {
   async findAll(filters: RegistrationFilters = {}) {
@@ -48,58 +77,66 @@ export const RegistrationService = {
   },
 
   async publicRegister(data: PublicRegistrationInput) {
-    const [project, registrationsCount] = await Promise.all([
-      prisma.project.findUnique({ where: { id: data.projectId }, select: { vacancies: true } }),
-      prisma.registration.count({ where: { projectId: data.projectId } }),
-    ])
+    return prisma.$transaction(async (tx) => {
+      const [project, registrationsCount] = await Promise.all([
+        tx.project.findUnique({ where: { id: data.projectId }, select: { vacancies: true } }),
+        tx.registration.count({ where: { projectId: data.projectId } }),
+      ])
 
-    if (project?.vacancies != null && registrationsCount >= project.vacancies) {
-      throw new BusinessError('Projeto não possui vagas disponíveis', 409)
-    }
+      if (project?.vacancies != null && registrationsCount >= project.vacancies) {
+        throw new BusinessError('Projeto não possui vagas disponíveis', 409)
+      }
 
-    const volunteer = await VolunteerService.upsertByEmail({
-      name: data.name,
-      email: data.email,
-      phone: data.phone,
+      const volunteer = await tx.volunteer.upsert({
+        where: { email: data.email },
+        update: { name: data.name, phone: data.phone ?? undefined },
+        create: { name: data.name, email: data.email, phone: data.phone },
+      })
+
+      return tx.registration.create({
+        data: {
+          volunteerId: volunteer.id,
+          projectId: data.projectId,
+          message: data.message,
+          status: 'PENDING',
+        },
+      })
     })
+  },
 
-    return prisma.registration.create({
-      data: {
-        volunteerId: volunteer.id,
-        projectId: data.projectId,
-        message: data.message,
-        status: 'PENDING',
-      },
-    })
+  /**
+   * RF_F2 — lote atômico por projeto (ers.pdf 7.1.1: tudo-ou-nada).
+   * Só persiste no DB; emails são disparados pela rota, fora da transação (8.1.1).
+   */
+  async updateManyStatus(projectId: string, updates: StatusUpdate[]) {
+    return prisma.$transaction((tx) =>
+      Promise.all(
+        updates.map(({ id, status }) =>
+          tx.registration.update({
+            where: { id, projectId },
+            data: { status },
+            include: registrationWithRelations,
+          }),
+        ),
+      ),
+    )
   },
 
   async updateStatus(id: string, data: UpdateRegistrationInput) {
     const registration = await prisma.registration.update({
       where: { id },
       data: { status: data.status },
-      include: {
-        volunteer: { select: { name: true, email: true } },
-        project: { select: { title: true } },
-      },
+      include: registrationWithRelations,
     })
 
-    if (data.status === 'APPROVED') {
-      await EmailService.sendApprovedEmail({
-        to: registration.volunteer.email,
-        volunteerName: registration.volunteer.name,
-        projectTitle: registration.project.title,
-      }).catch((err) => console.error('Falha ao enviar email de aprovação:', err))
-    }
+    const emailFailed = await sendStatusEmail(
+      data.status,
+      registration.volunteer.email,
+      registration.volunteer.name,
+      registration.project.title,
+    )
 
-    if (data.status === 'REJECTED') {
-      await EmailService.sendRejectedEmail({
-        to: registration.volunteer.email,
-        volunteerName: registration.volunteer.name,
-        projectTitle: registration.project.title,
-      }).catch((err) => console.error('Falha ao enviar email de rejeição:', err))
-    }
-
-    return registration
+    return { registration, emailFailed }
   },
 
   async delete(id: string) {

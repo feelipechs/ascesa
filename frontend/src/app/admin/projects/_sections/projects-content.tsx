@@ -96,6 +96,7 @@ export function ProjectsContent() {
           onOpenChange={(open) => {
             if (!open) setSelectedProject(null)
           }}
+          projectId={selectedProject.id}
           projectTitle={selectedProject.title}
           registrations={selectedProject.registrations.map((reg) => ({
             id: reg.id,

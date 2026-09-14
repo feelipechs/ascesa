@@ -20,8 +20,8 @@ export async function PUT(req: NextRequest, { params }: Params) {
     const body = await req.json()
     const parsed = updateRegistrationSchema.safeParse(body)
     if (!parsed.success) return validationError(parsed.error)
-    const registration = await RegistrationService.updateStatus(id, parsed.data)
-    return NextResponse.json(registration)
+    const { registration, emailFailed } = await RegistrationService.updateStatus(id, parsed.data)
+    return NextResponse.json({ ...registration, emailFailed })
   })
 }
 

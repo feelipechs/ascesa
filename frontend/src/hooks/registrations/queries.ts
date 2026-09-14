@@ -55,6 +55,16 @@ export function useRegistrationMutations() {
     onError: (e) => onError(e, 'atualizar inscrição'),
   })
 
+  const updateManyStatus = useMutation({
+    mutationFn: RegistrationsApi.updateManyStatus,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: registrationKeys.all })
+      queryClient.invalidateQueries({ queryKey: volunteerKeys.all })
+      queryClient.invalidateQueries({ queryKey: projectKeys.all })
+    },
+    onError: (e) => onError(e, 'atualizar inscrições'),
+  })
+
   const publicRegister = useMutation({
     mutationFn: RegistrationsApi.publicRegister,
     onSuccess: () => onSuccess('Inscrição realizada com sucesso!'),
@@ -74,8 +84,9 @@ export function useRegistrationMutations() {
 
   return {
     updateStatus,
+    updateManyStatus,
     publicRegister,
     remove,
-    isPending: updateStatus.isPending || publicRegister.isPending || remove.isPending,
+    isPending: updateStatus.isPending || updateManyStatus.isPending || publicRegister.isPending || remove.isPending,
   }
 }
