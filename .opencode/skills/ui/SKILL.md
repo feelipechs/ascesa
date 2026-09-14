@@ -265,3 +265,11 @@ Sempre **"Novo {entidade}"** / **"Nova {entidade}"**.
 
 ### Cancelar
 Sempre **"Cancelar"** em todos os formulários, dialogs e sheets.
+
+---
+
+## Notas (cobertas em `frontend/AGENTS.md` / `CONVENTIONS.md`)
+
+- Ícones de área: usar `src/lib/area-icon-map.ts` — nunca `import * as icons from 'lucide-react'` com cast dinâmico.
+- `dangerouslySetInnerHTML` sempre com `sanitizeHtml()` (`src/lib/sanitize.ts`).
+- Nomenclatura de arquivos de seção e padrões de form (`wrapper/inner`, `publishedAt` toggle, `createSchema` vs `updateSchema`) vivem em `frontend/AGENTS.md` — não duplicar aqui.

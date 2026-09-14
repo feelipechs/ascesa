@@ -142,10 +142,13 @@ Voluntários inline nos cards de projeto, com Select disparando mutação imedia
 
 ### Dados
 
-- `getProjectsWithVolunteers()` em `project.service.ts` agora inclui `message` no select
+- `getProjectsWithVolunteers()` em `project.service.ts` retorna escalares da Registration por padrão (`id`, `status`, `message`, ...) + `include` de `volunteer` — `message` já está disponível sem select explícito
 - `updateStatus()` em `registration.service.ts` faz `include` de `volunteer` e `project` para ter os dados do email
+- Avaliação em lote (RF_F2): `PATCH /api/registrations/batch` → `RegistrationService.updateManyStatus()` com `$transaction` (tudo-ou-nada por projeto); emails disparados fora da transação com `notifyFailures` (ver `.opencode/plans/02-registration-transactions-acid.md`)
 
 ## Convenções adicionais (aplicadas nas correções)
+
+> Convenções de componentes vivem em `CONVENTIONS.md` — aqui só o que é específico de comportamento/dados. Não duplicar.
 
 ### Nomenclatura de arquivos de seção
 
