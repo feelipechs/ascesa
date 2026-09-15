@@ -16,10 +16,16 @@ type AboutContentProps = {
   isAuthenticated?: boolean
 }
 
+const EMPTY_TEAM_MEMBERS: never[] = []
+
 export function AboutContent({ isAuthenticated }: AboutContentProps) {
   const { data: settings } = useSettings()
-  const { data: teamMembers = [] } = useTeamMembers()
+  const { data: teamMembersData } = useTeamMembers()
   const { remove, reorder: reorderMutation, isPending } = useTeamMemberMutations()
+
+  // Referência estável durante loading: `data ?? []` inline criaria um array
+  // novo a cada render e colocaria o useReorder em loop infinito.
+  const teamMembers = teamMembersData ?? EMPTY_TEAM_MEMBERS
 
   const { optimisticItems, reorder, setOptimisticItems } = useReorder(teamMembers, { field: 'order' })
 

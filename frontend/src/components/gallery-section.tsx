@@ -26,6 +26,8 @@ type GallerySectionProps = {
   wrapInPageSection?: boolean
 }
 
+const EMPTY_GALLERY_IMAGES: never[] = []
+
 export function GallerySection({
   context,
   foreignKey,
@@ -38,8 +40,12 @@ export function GallerySection({
   if (context === 'PROJECT' && foreignKey) filters.projectId = foreignKey
   if (context === 'ANIMAL' && foreignKey) filters.animalId = foreignKey
 
-  const { data: images = [], isLoading } = useGalleryImages(filters)
+  const { data: imagesData, isLoading } = useGalleryImages(filters)
   const { remove, reorder: reorderMutation, isPending } = useGalleryImageMutations()
+
+  // Referência estável durante loading: `data ?? []` inline criaria um array
+  // novo a cada render e colocaria o useReorder em loop infinito.
+  const images = imagesData ?? EMPTY_GALLERY_IMAGES
 
   const { optimisticItems, reorder, setOptimisticItems } = useReorder(images, { field: 'order' })
 
