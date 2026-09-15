@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { RegistrationService } from '@/services/registration.service'
-import { apiHandler, protectedApiHandler, validationError } from '@/lib/api-handler'
+import { apiHandler, protectedApiHandler, BusinessError, validationError } from '@/lib/api-handler'
 import { publicRegistrationSchema } from '@/schemas/registration.schema'
 import { paginationSchema } from '@/schemas/pagination.schema'
+import { checkRateLimit, getClientIp, PUBLIC_LIMITS } from '@/lib/rate-limit'
 import { RegistrationStatus } from '@/generated/prisma/enums'
 
 export async function GET(req: NextRequest) {
@@ -29,7 +30,20 @@ export async function POST(req: NextRequest) {
     const body = await req.json()
     const parsed = publicRegistrationSchema.safeParse(body)
     if (!parsed.success) return validationError(parsed.error)
-    const registration = await RegistrationService.publicRegister(parsed.data)
+
+    // Honeypot: bots fill the hidden `website` field. Generic message on purpose.
+    if (parsed.data.website && parsed.data.website.trim() !== '') {
+      return NextResponse.json({ error: 'Requisição inválida' }, { status: 400 })
+    }
+
+    const ip = getClientIp(req)
+    if (!checkRateLimit({ key: `registrations:${ip}`, ...PUBLIC_LIMITS.registrations })) {
+      throw new BusinessError('Muitas tentativas. Aguarde um minuto.', 429)
+    }
+
+    const { website: _website, ...data } = parsed.data
+    void _website
+    const registration = await RegistrationService.publicRegister(data)
     return NextResponse.json(registration, { status: 201 })
   })
 }

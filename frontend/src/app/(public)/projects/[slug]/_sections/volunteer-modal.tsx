@@ -69,6 +69,16 @@ export function VolunteerModal({ projectId, projectTitle, children, open, onOpen
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <input type="hidden" {...register('projectId')} />
+          {/* Honeypot anti-bot: invisível para humanos (off-screen, nunca type="hidden").
+              Bots preenchem e a rota rejeita com 400. */}
+          <input
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="absolute -left-[9999px] h-px w-px opacity-0"
+            {...register('website')}
+          />
 
           <div className="space-y-2">
             <Label htmlFor="name">Nome *</Label>

@@ -75,6 +75,30 @@ test.describe('Admin Voluntários', () => {
     await expect(page.getByText('Ana Lima Editada').first()).toBeVisible({ timeout: 15000 })
   })
 
+  test('honeypot preenchido rejeita inscrição sem criar linha', async ({ page }) => {
+    const projectsResp = await page.request.get('/api/projects?limit=1')
+    const projectsBody = await projectsResp.json()
+    const projectId = projectsBody.data?.[0]?.id as string | undefined
+    expect(projectId).toBeTruthy()
+
+    const before = await page.request.get(`/api/registrations?projectId=${projectId}&limit=100`)
+    const beforeTotal = ((await before.json()).meta?.total ?? 0) as number
+
+    const resp = await page.request.post('/api/registrations', {
+      data: {
+        name: 'Bot Trap',
+        email: `honeypot-${Date.now()}@spam.com`,
+        projectId,
+        website: 'http://spam.com',
+      },
+    })
+    expect(resp.status()).toBe(400)
+
+    const after = await page.request.get(`/api/registrations?projectId=${projectId}&limit=100`)
+    const afterTotal = ((await after.json()).meta?.total ?? 0) as number
+    expect(afterTotal).toBe(beforeTotal)
+  })
+
   test('deleta voluntário via DeleteDialog', async ({ page }) => {
     await page.goto('/admin/volunteers')
     const deleteButton = page.locator('tbody tr').first().locator('td:last-child button.text-destructive')

@@ -25,6 +25,7 @@ export const publicRegistrationSchema = z.object({
     .refine((v) => v === undefined || /^\d{10,11}$/.test(v), 'Telefone inválido (use DDD + número)'),
   message: z.string().max(2000, 'Máximo 2000 caracteres').optional(),
   projectId: z.string().min(1),
+  website: z.string().max(100).optional(), // honeypot — deve vir vazio (ver POST /api/registrations)
 })
 
 export type CreateRegistrationInput = z.infer<typeof createRegistrationSchema>

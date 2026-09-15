@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { apiHandler, validationError } from '@/lib/api-handler'
+import { apiHandler, BusinessError, validationError } from '@/lib/api-handler'
 import { contactSchema } from '@/schemas/contact.schema'
 import { EmailService } from '@/services/email.service'
 import { getSettings } from '@/services/site-settings.service'
+import { checkRateLimit, getClientIp, PUBLIC_LIMITS } from '@/lib/rate-limit'
 
 export async function POST(req: NextRequest) {
   return apiHandler(async () => {
+    const ip = getClientIp(req)
+    if (!checkRateLimit({ key: `contact:${ip}`, ...PUBLIC_LIMITS.contact })) {
+      throw new BusinessError('Muitas tentativas. Aguarde um minuto.', 429)
+    }
     const body = await req.json()
     const parsed = contactSchema.safeParse(body)
     if (!parsed.success) return validationError(parsed.error)
