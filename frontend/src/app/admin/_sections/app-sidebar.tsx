@@ -8,6 +8,7 @@ import {
   Receipt,
   Settings,
   PawPrint,
+  CircleHelp,
 } from 'lucide-react'
 
 import { NavMain } from './nav-main'
@@ -30,6 +31,7 @@ const navMain = [
   { title: 'Usuários', url: '/admin/users', icon: Users },
   { title: 'Notas Fiscais', url: '/admin/fiscal-notes', icon: Receipt },
   { title: 'Configurações', url: '/admin/settings', icon: Settings },
+  { title: 'Ajuda', url: '/admin/help', icon: CircleHelp },
 ]
 
 type AppSidebarProps = {
