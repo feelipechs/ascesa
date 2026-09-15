@@ -1,5 +1,5 @@
 'use client'
-import { useForm } from 'react-hook-form'
+import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import {
@@ -14,7 +14,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import { publicRegistrationSchema, type PublicRegistrationInput } from '@/schemas/registration.schema'
+import { MaskInput } from '@/components/ui/mask-input'
+import { brPhoneMask } from '@/lib/mask-patterns'
+import { publicRegistrationSchema, type PublicRegistrationFormInput } from '@/schemas/registration.schema'
 import { useRegistrationMutations } from '@/hooks/registrations/queries'
 import { Loader2 } from 'lucide-react'
 
@@ -38,13 +40,14 @@ export function VolunteerModal({ projectId, projectTitle, children, open, onOpen
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors },
-  } = useForm<PublicRegistrationInput>({
+  } = useForm<PublicRegistrationFormInput>({
     resolver: zodResolver(publicRegistrationSchema),
     defaultValues: { projectId },
   })
 
-  function onSubmit(data: PublicRegistrationInput) {
+  function onSubmit(data: PublicRegistrationFormInput) {
     publicRegister.mutate(data, {
       onSuccess: () => {
         reset()
@@ -81,7 +84,20 @@ export function VolunteerModal({ projectId, projectTitle, children, open, onOpen
 
           <div className="space-y-2">
             <Label htmlFor="phone">Telefone</Label>
-            <Input id="phone" placeholder="(11) 99999-9999" {...register('phone')} />
+            <Controller
+              name="phone"
+              control={control}
+              render={({ field }) => (
+                <MaskInput
+                  id="phone"
+                  placeholder="(11) 99999-9999"
+                  mask={brPhoneMask}
+                  value={field.value ?? ''}
+                  onValueChange={(_masked, unmasked) => field.onChange(unmasked || undefined)}
+                />
+              )}
+            />
+            {errors.phone && <p className="text-sm text-destructive">{errors.phone.message}</p>}
           </div>
 
           <div className="space-y-2">
