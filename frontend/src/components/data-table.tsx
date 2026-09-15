@@ -177,7 +177,9 @@ export function DataTable<TData>({
   })
 
   function getColumnLabel(columnId: string): string {
-    const col = columns.find((c) => 'id' in c && c.id === columnId)
+    const col = columns.find(
+      (c) => ('id' in c && c.id === columnId) || ('accessorKey' in c && c.accessorKey === columnId),
+    )
     if (col && 'header' in col && typeof col.header === 'string') return col.header
     return columnId
   }
