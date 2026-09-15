@@ -439,9 +439,8 @@ Filtros usam URL searchParams (não useState). O hook retorna os filtros como pa
 - `Volunteer`: perfil do voluntário (nome, email `@unique`, telefone, birthDate)
 - `Registration`: vínculo com evento/projeto (status PENDING/APPROVED/REJECTED, mensagem)
 - Fluxo público: formulário de inscrição → upsert Volunteer por email → cria Registration
-- Volunteer → Registration: `onDelete: Restrict` (preserva histórico)
-- Project → Registration: `onDelete: Cascade` (deletar projeto leva inscrições)
-- Constraint única: `@@unique([volunteerId, projectId])`
+- Exclusão em cascata nos dois lados: apagar voluntário apaga as inscrições dele; apagar projeto apaga as inscrições do projeto
+- Constraint única: `@@unique([volunteerId, projectId])` (uma inscrição por pessoa/projeto)
 - Gerenciado pelo admin no dashboard
 
 **Post**
