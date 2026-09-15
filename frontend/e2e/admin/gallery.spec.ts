@@ -17,9 +17,14 @@ test.describe('Admin Galeria', () => {
   })
 
   test('POST /api/gallery-images cria imagem HOME', async ({ request }) => {
+    const list = await request.get('/api/gallery-images')
+    const listBody = await list.json()
+    const mediaId = listBody.data?.[0]?.media?.id as string | undefined
+    expect(mediaId).toBeTruthy()
+
     const resp = await request.post('/api/gallery-images', {
       data: {
-        url: 'https://images.unsplash.com/photo-1548767797-d8c844163c4c?w=1200',
+        mediaId,
         caption: 'Imagem de teste E2E',
         context: 'HOME',
       },
@@ -58,9 +63,14 @@ test.describe('Admin Galeria', () => {
   })
 
   test('DELETE /api/gallery-images/:id remove imagem', async ({ request }) => {
+    const list = await request.get('/api/gallery-images')
+    const listBody = await list.json()
+    const mediaId = listBody.data?.[0]?.media?.id as string | undefined
+    expect(mediaId).toBeTruthy()
+
     const create = await request.post('/api/gallery-images', {
       data: {
-        url: 'https://placehold.co/800x600',
+        mediaId,
         caption: 'Imagem para Deletar',
         context: 'HOME',
       },
@@ -75,9 +85,9 @@ test.describe('Admin Galeria', () => {
     expect(get.status()).toBe(404)
   })
 
-  test('valida url obrigatório no POST', async ({ request }) => {
+  test('valida mediaId obrigatório no POST', async ({ request }) => {
     const resp = await request.post('/api/gallery-images', {
-      data: { caption: 'Sem URL' },
+      data: { caption: 'Sem mídia' },
     })
     expect(resp.ok()).toBeFalsy()
     expect(resp.status()).toBe(400)

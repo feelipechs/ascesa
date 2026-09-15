@@ -16,10 +16,15 @@ test.describe('Admin Parceiros', () => {
   })
 
   test('POST /api/partners cria novo parceiro', async ({ request }) => {
+    const gallery = await request.get('/api/gallery-images')
+    const galleryBody = await gallery.json()
+    const logoMediaId = galleryBody.data?.[0]?.media?.id as string | undefined
+    expect(logoMediaId).toBeTruthy()
+
     const resp = await request.post('/api/partners', {
       data: {
         name: 'PetShop Amigo Bicho',
-        logoUrl: 'https://placehold.co/200x80?text=PetShop',
+        logoMediaId,
         websiteUrl: 'https://petshop.example.com',
       },
     })
@@ -56,10 +61,15 @@ test.describe('Admin Parceiros', () => {
   })
 
   test('DELETE /api/partners/:id remove parceiro', async ({ request }) => {
+    const gallery = await request.get('/api/gallery-images')
+    const galleryBody = await gallery.json()
+    const logoMediaId = galleryBody.data?.[0]?.media?.id as string | undefined
+    expect(logoMediaId).toBeTruthy()
+
     const create = await request.post('/api/partners', {
       data: {
         name: 'Parceiro para Deletar',
-        logoUrl: 'https://placehold.co/200x80?text=Delete',
+        logoMediaId,
       },
     })
     const partner = await create.json()
@@ -72,7 +82,7 @@ test.describe('Admin Parceiros', () => {
     expect(get.status()).toBe(404)
   })
 
-  test('valida logoUrl obrigatório no POST', async ({ request }) => {
+  test('valida logoMediaId obrigatório no POST', async ({ request }) => {
     const resp = await request.post('/api/partners', {
       data: { name: 'Sem Logo' },
     })

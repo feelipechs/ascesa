@@ -104,7 +104,7 @@ test.describe('Admin Posts (inline no blog)', () => {
     await expect(page).toHaveURL(/\/blog$/, { timeout: 10000 })
   })
 
-  test('mock de upload de imagem retorna URL', async ({ page }) => {
+  test('exibe área de upload de imagem de capa', async ({ page }) => {
     await page.route('**/api/upload', async (route) => {
       await route.fulfill({
         status: 200,
@@ -114,12 +114,8 @@ test.describe('Admin Posts (inline no blog)', () => {
     })
 
     await page.goto('/blog/posts/new')
-    await expect(page.getByPlaceholder(/https:\/\//i).first()).toBeVisible({ timeout: 15000 })
-    const coverUrlInput = page.getByPlaceholder(/https:\/\//i).first()
-    await coverUrlInput.fill('https://r2.mock/uploaded-image.jpg')
-
-    const inputValue = await coverUrlInput.inputValue()
-    expect(inputValue).toContain('https://r2.mock')
+    await expect(page.getByText('Imagem de capa')).toBeVisible({ timeout: 15000 })
+    await expect(page.getByText(/clique para enviar/i)).toBeVisible()
   })
 
   test('valida campo slug obrigatório', async ({ page }) => {

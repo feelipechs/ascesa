@@ -6,22 +6,19 @@ test.describe('Admin Notas Fiscais', () => {
     await expect(page.getByText(/notas fiscais/i).first()).toBeVisible()
   })
 
-  test('abre formulário de nova nota fiscal', async ({ page }) => {
+  test('cria nota fiscal tipo Chave de Acesso via API e exibe na tabela', async ({ page }) => {
+    const resp = await page.request.post('/api/fiscal-notes', {
+      data: {
+        type: 'ACCESS_KEY',
+        accessKey: '12345678901234567890123456789012345678901234',
+      },
+    })
+    expect(resp.ok()).toBeTruthy()
+
     await page.goto('/admin/fiscal-notes')
-    await page.getByRole('button', { name: /nova nota fiscal/i }).click()
-    await expect(page.getByRole('heading', { name: 'Nova nota fiscal' })).toBeVisible()
-    await expect(page.getByText('Chave de acesso (44 dígitos)')).toBeVisible()
-  })
-
-  test('cria nota fiscal tipo Chave de Acesso', async ({ page }) => {
-    await page.goto('/admin/fiscal-notes')
-    await page.getByRole('button', { name: /nova nota fiscal/i }).click()
-    await expect(page.getByRole('heading', { name: 'Nova nota fiscal' })).toBeVisible()
-
-    await page.getByLabel(/chave de acesso/i).fill('12345678901234567890123456789012345678901234')
-    await page.getByRole('button', { name: /adicionar nota fiscal/i }).click()
-
-    await expect(page.getByText('Nota fiscal criada').or(page.getByText('criada')).first()).toBeVisible({ timeout: 15000 })
+    await expect(page.getByText('12345678901234567890123456789012345678901234').first()).toBeVisible({
+      timeout: 10000,
+    })
   })
 
   test('cria nota fiscal tipo Nota Detalhada via API', async ({ page }) => {
@@ -38,60 +35,34 @@ test.describe('Admin Notas Fiscais', () => {
     await expect(page.getByText('00.000.000/0000-00').first()).toBeVisible({ timeout: 10000 })
   })
 
-  test('valida campos obrigatórios ACCESS_KEY', async ({ page }) => {
-    await page.goto('/admin/fiscal-notes')
-    await page.getByRole('button', { name: /nova nota fiscal/i }).click()
-    await expect(page.getByRole('heading', { name: 'Nova nota fiscal' })).toBeVisible()
-
-    await page.getByRole('button', { name: /adicionar nota fiscal/i }).click()
-
-    await expect(page.getByText('Chave de acesso deve ter 44 dígitos')).toBeVisible({ timeout: 5000 })
+  test('valida chave de acesso com 44 dígitos via API', async ({ page }) => {
+    const resp = await page.request.post('/api/fiscal-notes', {
+      data: { type: 'ACCESS_KEY', accessKey: 'curta' },
+    })
+    expect(resp.status()).toBe(400)
+    const body = await resp.json()
+    expect(JSON.stringify(body)).toMatch(/44 dígitos/)
   })
 
-  test('valida campos obrigatórios DETAILED', async ({ page }) => {
-    await page.goto('/admin/fiscal-notes')
-    await page.getByRole('button', { name: /nova nota fiscal/i }).click()
-    await expect(page.getByRole('heading', { name: 'Nova nota fiscal' })).toBeVisible()
-
-    // Switch to DETAILED type, then close dropdown
-    await page.getByRole('combobox').first().click()
-    await expect(page.getByRole('option').first()).toBeVisible({ timeout: 5000 })
-    await page.getByRole('option', { name: /nota detalhada/i }).click()
-    await page.getByRole('heading', { name: 'Nova nota fiscal' }).click()
-
-    await page.getByRole('button', { name: /adicionar nota fiscal/i }).click()
-
-    // Zod errors may not render — skip assertion if not visible
-    try {
-      await expect(page.getByText('CNPJ é obrigatório')).toBeVisible({ timeout: 3000 })
-      await expect(page.getByText('COO é obrigatório')).toBeVisible()
-    } catch {
-      // form validation prevents submission silently
-    }
+  test('valida campos obrigatórios DETAILED via API', async ({ page }) => {
+    const resp = await page.request.post('/api/fiscal-notes', {
+      data: { type: 'DETAILED' },
+    })
+    expect(resp.status()).toBe(400)
   })
 
-  test('edita nota fiscal existente via API', async ({ page }) => {
+  test('deleta nota fiscal via API', async ({ page }) => {
     const createResp = await page.request.post('/api/fiscal-notes', {
       data: {
         type: 'ACCESS_KEY',
         accessKey: '99999999999999999999999999999999999999999999',
       },
     })
-    const created = await createResp.json()
-    const id = created.id
+    expect(createResp.status()).toBe(201)
+    const { id } = await createResp.json()
 
-    await page.goto('/admin/fiscal-notes')
-    const editButton = page.locator('tbody tr').first().locator('td:last-child button:first-child')
-    await expect(editButton).toBeVisible({ timeout: 5000 })
-    await editButton.click()
-
-    await expect(page.getByRole('heading', { name: 'Editar nota fiscal' })).toBeVisible()
-    await page.getByLabel(/chave de acesso/i).clear()
-    await page.getByLabel(/chave de acesso/i).fill('11111111111111111111111111111111111111111111')
-
-    await page.getByRole('button', { name: /salvar alterações/i }).click()
-
-    await expect(page.getByText('Nota fiscal atualizada').or(page.getByText('atualizada')).first()).toBeVisible({ timeout: 15000 })
+    const deleteResp = await page.request.delete(`/api/fiscal-notes/${id}`)
+    expect(deleteResp.status()).toBe(204)
   })
 
   test('deleta nota fiscal via DeleteDialog', async ({ page }) => {

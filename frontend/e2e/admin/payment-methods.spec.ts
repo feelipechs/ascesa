@@ -20,7 +20,8 @@ test.describe('Admin Métodos de Pagamento (inline em /doacoes)', () => {
     await page.goto('/doacoes')
     await page.getByRole('button', { name: /adicionar método/i }).click()
     await expect(page.getByRole('heading', { name: 'Novo método' })).toBeVisible({ timeout: 10000 })
-    await expect(page.getByLabel(/tipo/i)).toBeVisible()
+    await expect(page.getByText('Tipo', { exact: true })).toBeVisible()
+    await expect(page.getByRole('combobox').first()).toBeVisible()
     await expect(page.getByLabel(/label/i)).toBeVisible()
   })
 
@@ -113,7 +114,13 @@ test.describe('Admin Métodos de Pagamento (inline em /doacoes)', () => {
     const { id } = await createResp.json()
 
     const updateResp = await request.put(`/api/payment-methods/${id}`, {
-      data: { type: 'PIX', label: 'PIX Editado E2E' },
+      data: {
+        type: 'PIX',
+        label: 'PIX Editado E2E',
+        key: '999.999.999-99',
+        receiverName: 'Teste',
+        receiverCity: 'Rio',
+      },
     })
     expect(updateResp.ok()).toBeTruthy()
     const updated = await updateResp.json()

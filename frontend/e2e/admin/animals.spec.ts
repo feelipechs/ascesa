@@ -41,6 +41,7 @@ test.describe('Admin Animais (inline)', () => {
         slug: 'rex-teste',
         species: 'DOG',
         gender: 'MALE',
+        status: 'AVAILABLE',
       },
     })
     expect(resp.ok()).toBeTruthy()
@@ -71,6 +72,7 @@ test.describe('Admin Animais (inline)', () => {
         slug: 'animal-para-deletar',
         species: 'DOG',
         gender: 'MALE',
+        status: 'AVAILABLE',
       },
     })
 
@@ -81,9 +83,9 @@ test.describe('Admin Animais (inline)', () => {
     const deleteBtn = card.locator('button.text-destructive')
     if (await deleteBtn.isVisible({ timeout: 5000 })) {
       await deleteBtn.click()
-      await expect(page.getByText(/tem certeza/i)).toBeVisible()
+      await expect(page.getByRole('heading', { name: /excluir animal/i })).toBeVisible()
       await page.getByRole('button', { name: /confirmar|excluir/i }).last().click()
-      await expect(page.getByText(/tem certeza/i)).not.toBeVisible({ timeout: 10000 })
+      await expect(page.getByRole('heading', { name: /excluir animal/i })).not.toBeVisible({ timeout: 10000 })
     }
   })
 })

@@ -25,7 +25,7 @@ test.describe('Blog', () => {
   test('navega para detalhe do post', async ({ page }) => {
     await page.goto('/blog')
     await expect(page.getByText('Como preparar sua casa').first()).toBeVisible({ timeout: 15000 })
-    await page.getByText('Como preparar sua casa').first().click()
+    await page.getByRole('link', { name: /ler mais/i }).first().click()
     await expect(page).toHaveURL(/\/blog\/[a-z]/)
   })
 

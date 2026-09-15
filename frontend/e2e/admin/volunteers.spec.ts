@@ -57,8 +57,13 @@ test.describe('Admin Voluntários', () => {
   test('edita voluntário existente via API', async ({ page }) => {
     // Get the volunteer ID from the API
     const listResp = await page.request.get('/api/volunteers')
-    const volunteers = await listResp.json() as Array<{ id: string; name: string; email: string }>
-    const ana = volunteers.find(v => v.name.includes('Ana'))
+    const body = await listResp.json()
+    const volunteers = (Array.isArray(body) ? body : body.data) as Array<{
+      id: string
+      name: string
+      email: string
+    }>
+    const ana = volunteers.find((v) => v.name.includes('Ana'))
     expect(ana?.id).toBeTruthy()
 
     const resp = await page.request.put(`/api/volunteers/${ana!.id}`, {
