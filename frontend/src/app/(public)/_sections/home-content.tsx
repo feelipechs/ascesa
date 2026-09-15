@@ -2,7 +2,6 @@
 
 import { useProjects } from '@/hooks/projects/queries'
 import { Hero } from './home-hero'
-import { StatsSection } from './stats-section'
 import { ProjectsCarousel } from './projects-section'
 import { TestimonialsSection } from './testimonials-section'
 import { GallerySection } from '@/components/gallery-section'
@@ -19,7 +18,6 @@ export function HomeContent({ isAuthenticated }: HomeContentProps) {
   return (
     <>
       <Hero />
-      <StatsSection isAuthenticated={isAuthenticated} />
       <ProjectsCarousel projects={projects.slice(0, 6)} />
       <TestimonialsSection isAuthenticated={isAuthenticated} />
       <GallerySection

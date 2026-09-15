@@ -171,7 +171,7 @@ Voluntários inline nos cards de projeto, com Select disparando mutação imedia
 
 | Padrão | Exemplos |
 |--------|----------|
-| `*-section.tsx` | `home-hero.tsx`, `partners-section.tsx`, `projects-section.tsx`, `stats-section.tsx` |
+| `*-section.tsx` | `home-hero.tsx`, `partners-section.tsx`, `projects-section.tsx` |
 | `*-content.tsx` | `home-content.tsx`, `about-content.tsx`, `team-content.tsx` |
 
 Todos os arquivos em `_sections/` devem seguir estes padrões. Barrel `index.ts` re-exports são mantidos para padronização mesmo quando não importados externamente.
@@ -249,6 +249,7 @@ export const createPaymentMethodSchema = z.discriminatedUnion('type', [
 
 Mutations de reorder ficam nos hooks TanStack Query. Componentes NUNCA chamam `Api.reorder()` diretamente nem `queryClient.invalidateQueries()` inline.
 
+Ao usar `useReorder(items)`, NUNCA passar `data ?? []` inline (array novo a cada render causa loop infinito "Maximum update depth exceeded") — usar constante estável no módulo (`const EMPTY_X: never[] = []` + `data ?? EMPTY_X`).
 O componente passa `onError` callback para resetar optimistic items:
 ```tsx
 reorderMutation.mutate(items, { onError: () => setOptimisticItems(originalItems) })
@@ -381,7 +382,6 @@ Filtros usam URL searchParams (não useState). O hook retorna os filtros como pa
 | Volunteer | Voluntário cadastrado via formulário público de inscrição em eventos |
 | Registration | Inscrição de voluntário em um evento (status: PENDING / APPROVED / REJECTED) |
 | Post | Posts do blog (título, slug, excerpt, conteúdo, coverMediaId, autor) |
-| Stat | Métricas da home page (label + value + order). Reordenação drag-and-drop |
 | Animal | Animais para adoção (species/size/ageRange como enums, gender, breed, status, shelterSince, gallery) |
 | PaymentMethod | Métodos de doação (PIX, BANK_TRANSFER, CASH) com config 1:1 |
 | PixConfig | Configuração PIX 1:1 com PaymentMethod (key, receiverName, receiverCity) |
@@ -447,9 +447,6 @@ Filtros usam URL searchParams (não useState). O hook retorna os filtros como pa
 - GET público. CRUD protegido no admin.
 - `coverMediaId`: imagem de capa via Media (não coverUrl)
 
-**Stat**
-- GET público. CRUD protegido no admin. Reordenação drag-and-drop via `useReorder` + `@dnd-kit`.
-
 **Animal**
 - `species`: enum `AnimalSpecies` (obrigatório — DOG, CAT, BIRD, RABBIT, HAMSTER, FISH, OTHER)
 - `size`: enum `AnimalSize` (opcional — SMALL, MEDIUM, LARGE)
@@ -508,7 +505,7 @@ Filtros usam URL searchParams (não useState). O hook retorna os filtros como pa
 - Gerencia todas as entidades acima
 - Visitantes não têm conta — autenticação é exclusiva para equipe interna
 - `ADMIN`: acesso total, incluindo gestão de usuários
-- `STAFF`: acesso operacional — Projects, Animals, Volunteers, Registrations, Posts, Stats, FiscalNotes (exceto Users)
+- `STAFF`: acesso operacional — Projects, Animals, Volunteers, Registrations, Posts, FiscalNotes (exceto Users)
 - Auth via Better Auth com credenciais (email + senha)
 
 ### Páginas admin
@@ -524,7 +521,7 @@ Filtros usam URL searchParams (não useState). O hook retorna os filtros como pa
 ### Entidades sem página admin dedicada
 
 Gerenciadas inline nas seções públicas via `AdminSheet` + `AdminActions`:
-- Areas, Animals, Partners, TeamMembers, Testimonials, Stats, GalleryImages, DocumentCategories, Documents, Posts, PaymentMethods
+- Areas, Animals, Partners, TeamMembers, Testimonials, GalleryImages, DocumentCategories, Documents, Posts, PaymentMethods
 
 ## Comandos úteis
 

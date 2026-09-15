@@ -11,9 +11,9 @@ test.describe('Home', () => {
     await expect(page.getByText('Todo animal')).toBeVisible()
   })
 
-  test('exibe seção de estatísticas', async ({ page }) => {
+  test('exibe seção de depoimentos', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByText('Animais Resgatados')).toBeVisible()
+    await expect(page.getByText(/quem ama/i).first()).toBeVisible()
   })
 
   test('exibe seção de projetos', async ({ page }) => {

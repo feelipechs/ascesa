@@ -46,7 +46,6 @@ import type { UserGetPayload } from '@/generated/prisma/models/User'
 import type { VolunteerGetPayload } from '@/generated/prisma/models/Volunteer'
 import type { RegistrationGetPayload } from '@/generated/prisma/models/Registration'
 import type { PostGetPayload } from '@/generated/prisma/models/Post'
-import type { StatGetPayload } from '@/generated/prisma/models/Stat'
 import type { AnimalGetPayload } from '@/generated/prisma/models/Animal'
 import type { PaymentMethodGetPayload } from '@/generated/prisma/models/PaymentMethod'
 import type { FiscalNoteGetPayload } from '@/generated/prisma/models/FiscalNote'
@@ -62,12 +61,11 @@ type MediaSelect = { select: { id: true; url: true } }
 // BASES — entidades sem relações de imagem obrigatória na UI
 // =============================================================================
 
-// Documentos, categorias, testemunhos, stats: nunca precisam de relação no base
+// Documentos, categorias, testemunhos: nunca precisam de relação no base
 export type OngDocument = DocumentGetPayload<{}>
 export type DocumentCategory = DocumentCategoryGetPayload<{}>
 export type Testimonial = TestimonialGetPayload<{}>
 export type SiteSettings = SiteSettingsGetPayload<{}>
-export type Stat = StatGetPayload<{}>
 export type Volunteer = VolunteerGetPayload<{}>
 export type Registration = RegistrationGetPayload<{}>
 export type PaymentMethod = PaymentMethodGetPayload<{}>

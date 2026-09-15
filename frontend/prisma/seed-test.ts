@@ -20,7 +20,6 @@ async function main() {
   await prisma.registration.deleteMany()
   await prisma.volunteer.deleteMany()
   await prisma.post.deleteMany()
-  await prisma.stat.deleteMany()
   await prisma.teamMemberArea.deleteMany()
   await prisma.teamMember.deleteMany()
   await prisma.document.deleteMany()
@@ -166,15 +165,6 @@ async function main() {
       author: 'Camila Torres',
       publishedAt: new Date(),
     },
-  })
-
-  await prisma.stat.createMany({
-    data: [
-      { label: 'Animais Resgatados', value: '800+', order: 0 },
-      { label: 'Castrações Realizadas', value: '1.500+', order: 1 },
-      { label: 'Adoções Responsáveis', value: '600+', order: 2 },
-      { label: 'Voluntários Ativos', value: '120+', order: 3 },
-    ],
   })
 
   const volunteer = await prisma.volunteer.create({

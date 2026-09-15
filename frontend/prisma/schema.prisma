@@ -313,18 +313,6 @@ model Post {
 }
 
 // ------------------------------
-// STAT (Home — seção de métricas)
-// ------------------------------
-model Stat {
-  id          String   @id @default(nanoid())
-  label       String
-  value       String
-  order       Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
-
-// ------------------------------
 // ANIMAL
 // ------------------------------
 enum AnimalGender {

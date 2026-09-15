@@ -4,7 +4,6 @@ import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '../src/generated/prisma/client'
 import { reorderGalleryImages } from '@/services/gallery-image.service'
 import { reorderTeamMembers } from '@/services/team-member.service'
-import { StatService } from '@/services/stat.service'
 import 'dotenv/config'
 
 const adapter = new PrismaPg({ connectionString: process.env.DIRECT_URL! })
@@ -738,13 +737,6 @@ const postsData = [
 // STATS
 // --------------------
 
-const statsData = [
-  { label: 'Animais Resgatados', value: '800+' },
-  { label: 'Castrações Realizadas', value: '1.500+' },
-  { label: 'Adoções Responsáveis', value: '600+' },
-  { label: 'Voluntários Ativos', value: '120+' },
-]
-
 // --------------------
 // MAIN
 // --------------------
@@ -754,7 +746,6 @@ async function main() {
   await prisma.registration.deleteMany()
   await prisma.volunteer.deleteMany()
   await prisma.post.deleteMany()
-  await prisma.stat.deleteMany()
   await prisma.teamMemberArea.deleteMany()
   await prisma.teamMember.deleteMany()
   await prisma.document.deleteMany()
@@ -986,16 +977,6 @@ async function main() {
         publishedAt: post.publishedAt ?? new Date(),
       },
     })
-  }
-
-  // Stats
-  console.log('📊 Criando métricas...')
-  const statsCreated: { id: string }[] = []
-  for (const s of statsData) {
-    const stat = await prisma.stat.create({
-      data: s,
-    })
-    statsCreated.push({ id: stat.id })
   }
 
   // Animal Species/Sizes/AgeRanges are now enums — no separate tables needed
@@ -1240,11 +1221,6 @@ for (const img of animalGallery) {
     teamMembersCreated.map((item, i) => ({ id: item.id, order: i }))
   )
 
-  const statsForReorder = await prisma.stat.findMany({ orderBy: { createdAt: 'asc' } })
-  await StatService.reorder(
-    statsForReorder.map((item, i) => ({ id: item.id, order: i }))
-  )
-
   const fiscalNoteCount = await prisma.fiscalNote.count()
   const totalProjects = projectsCreated.length
   const totalTestimonials = testimonials.length
@@ -1261,7 +1237,6 @@ for (const img of animalGallery) {
   console.log(` ${partnersData.length} parceiros`)
   console.log(` ${volunteers.length} voluntários`)
   console.log(` ${postsData.length} posts`)
-  console.log(` ${statsCreated.length} métricas`)
   console.log(` ${animals.length} animais`)
   console.log(` ${fiscalNoteCount} notas fiscais`)
 }

@@ -129,7 +129,7 @@ export function HelpContent() {
           <Li><strong>Animais:</strong> espécie, raça, porte, status (disponível, adotado, lar temporário) e fotos. Animais em destaque aparecem na página inicial.</Li>
           <Li><strong>Blog:</strong> posts podem ser salvos como rascunho ou publicados; só os publicados aparecem no site.</Li>
           <Li><strong>Depoimentos:</strong> cabem no máximo 20 — para adicionar um novo, apague um antigo.</Li>
-          <Li><strong>Equipe, parceiros, estatísticas:</strong> cadastro simples, com ordenação onde aplicável.</Li>
+          <Li><strong>Equipe, parceiros:</strong> cadastro simples, com ordenação onde aplicável.</Li>
           <Li><strong>Galeria e documentos:</strong> imagens passam pela biblioteca de mídia; documentos de transparência ficam organizados por categoria.</Li>
           <Li><strong>Doações:</strong> métodos PIX, transferência e dinheiro, configurados pela equipe. Métodos desativados somem do site. O site só exibe os dados — não processa pagamentos.</Li>
         </ul>
