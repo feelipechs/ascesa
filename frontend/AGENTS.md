@@ -134,17 +134,34 @@ Voluntários inline nos cards de projeto, com Select disparando mutação imedia
    - Colunas: Nome (com badge "alterado" se pendente), Email, Telefone, Mensagem, **Status** (Select)
    - Select de status **atualiza estado local** (`pendingChanges: Record<string, string>`), não salva no DB
    - Botão **"Salvar e notificar"** aparece no footer quando há mudanças pendentes
-   - Ao clicar: itera sobre `pendingChanges`, chama `updateStatus.mutateAsync()` para cada, invalida cache
-   - Sem checkbox — aplica todas as mudanças pendentes
-   - Exibe resumo: "2 aprovações, 1 rejeição"
-3. **Email é disparado pelo service**, não pelo frontend — `registration.service.ts:updateStatus()` detecta APPROVED/REJECTED e chama `EmailService.sendApprovedEmail()` ou `sendRejectedEmail()`
-4. Erros de email são capturados com `.catch()` para não quebrar a atualização do status
+   - Ao clicar: **1 chamada** `updateManyStatus.mutateAsync({ projectId, updates })` → `PATCH /api/registrations/batch`
+   - Toast sucesso; com `notifyFailures` → warning listando e-mails não notificados; erro 500 → mantém `pendingChanges`
+3. **Email é disparado fora da transação**, não pelo frontend — a rota batch persiste via `RegistrationService.updateManyStatus()` (`$transaction`, tudo-ou-nada por projeto) e depois dispara `EmailService.sendApprovedEmail()`/`sendRejectedEmail()` coletando `notifyFailures`
+4. `PUT /api/registrations/[id]` individual mantido; retorna `{ ...registration, emailFailed }`
 
 ### Dados
 
 - `getProjectsWithVolunteers()` em `project.service.ts` retorna escalares da Registration por padrão (`id`, `status`, `message`, ...) + `include` de `volunteer` — `message` já está disponível sem select explícito
 - `updateStatus()` em `registration.service.ts` faz `include` de `volunteer` e `project` para ter os dados do email
-- Avaliação em lote (RF_F2): `PATCH /api/registrations/batch` → `RegistrationService.updateManyStatus()` com `$transaction` (tudo-ou-nada por projeto); emails disparados fora da transação com `notifyFailures` (ver `.opencode/plans/02-registration-transactions-acid.md`)
+- Avaliação em lote (RF_F2): `PATCH /api/registrations/batch` → `RegistrationService.updateManyStatus()` com `$transaction` (tudo-ou-nada por projeto); emails disparados fora da transação com `notifyFailures`
+- Inscrição pública (RF_F1): `POST /api/registrations` transacional (upsert voluntário + create); honeypot `website` (400 genérico se preenchido); rate limit 5 req/min por IP (ver `src/lib/rate-limit.ts`)
+
+## Máscara de telefone
+
+- Padrão: `MaskInput` (`src/components/ui/mask-input.tsx`) + `Controller` do RHF + máscara de `src/lib/mask-patterns.ts` (`brPhoneMask`, `cnpjMask`, `accessKeyMask`)
+- Salvar **dígitos sem máscara**: `onValueChange={(_masked, unmasked) => field.onChange(unmasked || undefined)}`
+- Schemas normalizam via `.transform()` (strip não-dígitos; `''` → `undefined`) + `refine` 10–11 dígitos (`registration.schema.ts`, `volunteer.schema.ts`); `site-settings.googleMapsEmbedUrl` e `updateUserSchema.password` usam o mesmo truque `''`→`undefined`
+- Máscaras em uso: telefone no `volunteer-form` (admin) e `volunteer-modal` (público); CNPJ/chave no `fiscal-note-dialog`
+
+## Rate limit (rotas públicas)
+
+- `src/lib/rate-limit.ts` — sliding window in-memory por IP (`x-forwarded-for` → `x-real-ip`), sem deps; `429` via `BusinessError`
+- Limites em `PUBLIC_LIMITS`: registrations 5/min, fiscal-notes 10/min, contact 10/min
+- Login não precisa de nada extra: Better Auth já limita em produção (`/sign-in/email`: 3 tent./10s)
+
+## DataTable — labels de coluna
+
+- `getColumnLabel()` em `src/components/data-table.tsx` casa por `id` **e** `accessorKey`; dropdown "Colunas" e CSV usam labels PT (nunca o nome da variável)
 
 ## Convenções adicionais (aplicadas nas correções)
 
