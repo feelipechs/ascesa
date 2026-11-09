@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { ArrowRight, ChevronDown } from 'lucide-react'
@@ -10,10 +10,7 @@ import Link from 'next/link'
 import { routes } from '@/lib/routes'
 
 export function Hero() {
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+  const [imgLoaded, setImgLoaded] = useState(false)
 
   return (
     <section className="relative w-full min-h-dvh bg-background text-foreground flex flex-col overflow-hidden">
@@ -21,7 +18,7 @@ export function Hero() {
         <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-20 items-center">
           <motion.div
             initial={{ opacity: 0, y: 28 }}
-            animate={mounted ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: 'easeOut' }}
             className="flex flex-col gap-7"
           >
@@ -68,19 +65,21 @@ export function Hero() {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 28, scale: 0.97 }}
-            animate={mounted ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 28, scale: 0.97 }}
-            transition={{ duration: 1, ease: 'easeOut', delay: 0.2 }}
+            initial={{ opacity: 0, y: 28 }}
+            animate={imgLoaded ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }}
+            transition={{ duration: 0.7, ease: 'easeOut', delay: 0.1 }}
             className="relative hidden lg:flex items-center justify-center"
           >
             <div className="relative w-full">
               <Image
-                src="/images/pets-test.png"
+                src="/images/pets-hero.webp"
                 alt="Animais para adoção"
-                width={600}
-                height={400}
-                className="w-full h-auto object-cover object-top"
+                width={1200}
+                height={1179}
+                sizes="50vw"
+                className="w-full h-auto"
                 priority
+                onLoad={() => setImgLoaded(true)}
               />
             </div>
           </motion.div>
