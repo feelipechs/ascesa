@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { AdminActions } from '@/components/admin/admin-actions'
+import { routes } from '@/lib/routes'
 import { AreaIcon } from './area-icon'
 import type { AreaListItem } from '@/types'
 
@@ -39,18 +40,19 @@ export function AreaCard({ area, isAuthenticated, onEdit, onDelete }: AreaCardPr
         ) : (
           <ImagePlaceholder className="h-full w-full" />
         )}
-
-        {/* Icon + Title Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-foreground/60 via-foreground/20 to-transparent flex flex-col justify-end p-4">
-          <div className="flex items-center gap-3">
-            {area.iconName && <AreaIcon name={area.iconName} size={28} className="text-primary-foreground" />}
-            <h3 className="text-lg font-semibold text-primary-foreground">{area.title}</h3>
-          </div>
-        </div>
       </div>
 
       {/* Content Area */}
       <CardContent className="flex flex-col flex-1 p-4">
+        <div className="mb-2 flex items-center gap-2">
+          {area.iconName && (
+            <AreaIcon name={area.iconName} size={22} className="shrink-0 text-primary" />
+          )}
+          <h3 className="text-lg font-semibold leading-tight group-hover:text-primary transition-colors">
+            {area.title}
+          </h3>
+        </div>
+
         <p className="mb-4 flex-1 text-sm leading-relaxed text-muted-foreground line-clamp-2">
           {area.description}
         </p>
@@ -62,7 +64,7 @@ export function AreaCard({ area, isAuthenticated, onEdit, onDelete }: AreaCardPr
         </div>
 
         <Button asChild variant="ghost" className="w-full gap-2">
-          <Link href={`/areas/${area.slug}`}>
+          <Link href={routes.area(area.slug)}>
             Ver área
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>

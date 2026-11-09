@@ -54,10 +54,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         ) : (
           <ImagePlaceholder className="h-full w-full" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-foreground/40 to-transparent" />
+        <div className="absolute inset-0 bg-foreground/10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-foreground via-foreground/45 to-foreground/10" />
         <header className="absolute inset-0 flex flex-col justify-end">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pb-12">
-            <h1 className="text-4xl font-bold text-primary-foreground md:text-5xl lg:text-6xl text-balance">
+            <h1 className="text-4xl font-bold text-background md:text-5xl lg:text-6xl text-balance drop-shadow-md">
               {project.title}
             </h1>
           </div>
