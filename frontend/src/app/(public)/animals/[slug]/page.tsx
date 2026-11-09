@@ -15,18 +15,9 @@ import { auth } from '@/auth'
 import { headers } from 'next/headers'
 import { GallerySection } from '@/components/gallery-section'
 import { PageSection } from '@/components/page-section'
-import { speciesLabels, sizeLabels, ageRangeLabels } from '@/lib/animal-labels'
+import { speciesLabels, sizeLabels, ageRangeLabels, statusBadgeConfig, type StatusBadge } from '@/lib/animal-labels'
 
 const getCachedAnimal = cache((slug: string) => AnimalService.findBySlug(slug))
-
-const statusConfig: Record<
-  string,
-  { label: string; variant: 'default' | 'secondary' | 'outline'; className?: string }
-> = {
-  AVAILABLE: { label: 'Disponível para adoção', variant: 'default' },
-  ADOPTED: { label: 'Adotado', variant: 'secondary' },
-  FOSTERED: { label: 'Lar Temporário', variant: 'outline', className: 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-700' },
-}
 
 const genderLabel: Record<string, string> = { MALE: 'Macho', FEMALE: 'Fêmea' }
 
@@ -51,13 +42,13 @@ export default async function AnimalPage({ params }: { params: Promise<{ slug: s
 
   if (!animal) notFound()
 
-  const status = statusConfig[animal.status] ?? {
+  const status: StatusBadge = statusBadgeConfig[animal.status] ?? {
     label: animal.status,
-    variant: 'outline' as const,
+    variant: 'outline',
   }
 
   return (
-    <main>
+    <main className="pt-17.5">
       <PageSection padding="compact">
         <Button variant="ghost" asChild className="-ml-4 mb-6">
           <Link href={routes.animals} className="flex items-center gap-2">

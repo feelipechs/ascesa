@@ -25,3 +25,21 @@ export const ageRangeLabels: Record<AnimalAgeRange, string> = {
 export const speciesOptions = Object.entries(speciesLabels).map(([value, label]) => ({ value, label }))
 export const sizeOptions = Object.entries(sizeLabels).map(([value, label]) => ({ value, label }))
 export const ageRangeOptions = Object.entries(ageRangeLabels).map(([value, label]) => ({ value, label }))
+
+// Badge de status: mesmo tratamento em listagem (animal-card) e detalhe (animals/[slug]).
+// FOSTERED usa outline + âmbar para distinguir dos outros com fill, mas com destaque.
+export type StatusBadge = {
+  label: string
+  variant: 'default' | 'secondary' | 'outline'
+  className?: string
+}
+
+export const statusBadgeConfig: Record<string, StatusBadge> = {
+  AVAILABLE: { label: 'Disponível para adoção', variant: 'default' },
+  ADOPTED: { label: 'Adotado', variant: 'secondary' },
+  FOSTERED: {
+    label: 'Lar Temporário',
+    variant: 'outline',
+    className: 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-700',
+  },
+}

@@ -11,16 +11,7 @@ import { formatUTC } from '@/lib/utils-date'
 import { ptBR } from 'date-fns/locale'
 import { cn } from '@/lib/utils'
 import { routes } from '@/lib/routes'
-import { speciesLabels, sizeLabels } from '@/lib/animal-labels'
-
-const statusConfig: Record<
-  string,
-  { label: string; variant: 'default' | 'secondary' | 'outline' }
-> = {
-  AVAILABLE: { label: 'Disponível', variant: 'default' },
-  ADOPTED: { label: 'Adotado', variant: 'secondary' },
-  FOSTERED: { label: 'Lar Temporário', variant: 'outline' },
-}
+import { speciesLabels, sizeLabels, statusBadgeConfig } from '@/lib/animal-labels'
 
 const genderMap: Record<string, string> = {
   MALE: 'Macho',
@@ -50,7 +41,7 @@ export function AnimalCard({
   onEdit?: () => void
   onDelete?: () => void
 }) {
-  const status = statusConfig[animal.status] ?? {
+  const status = statusBadgeConfig[animal.status] ?? {
     label: animal.status,
     variant: 'outline' as const,
   }
@@ -82,7 +73,7 @@ export function AnimalCard({
           </div>
         )}
         <div className="absolute top-2 left-2">
-          <Badge variant={status.variant} className="text-xs">
+          <Badge variant={status.variant} className={cn('text-xs', status.className)}>
             {status.label}
           </Badge>
         </div>
