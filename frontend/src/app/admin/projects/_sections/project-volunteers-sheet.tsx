@@ -175,7 +175,7 @@ export function ProjectVolunteersSheet({
     },
     {
       id: 'actions',
-      header: '',
+      header: 'Ações',
       cell: ({ row }) => (
         <div onClick={(e) => e.stopPropagation()}>
           <Button
