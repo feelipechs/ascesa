@@ -9,7 +9,7 @@ export async function getProjects(params?: {
   page?: number
   limit?: number
 }) {
-  const { search = '', areas = [], featured, page = 1, limit = 8 } = params ?? {}
+  const { search = '', areas = [], featured, page = 1, limit = 12 } = params ?? {}
   const matchedIds = search
     ? (
         await prisma.$queryRaw<{ id: string }[]>`
