@@ -105,7 +105,6 @@ function TeamMemberFormInner({ areaIds = [], memberId, memberData, onSuccess, on
             mediaId={field.value ?? ''}
             url={memberData?.photoMedia?.url ?? null}
             onChange={(mediaId) => field.onChange(mediaId)}
-            onRemove={() => field.onChange('')}
             label="Foto do membro"
           />
         )}

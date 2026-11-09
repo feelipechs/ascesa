@@ -68,7 +68,6 @@ export function PartnerForm({ partnerId, onSuccess, onCancel }: PartnerFormProps
             mediaId={field.value ?? ''}
             url={partnerData?.logoMedia?.url ?? null}
             onChange={(mediaId) => field.onChange(mediaId)}
-            onRemove={() => field.onChange('')}
             label="Logo do parceiro"
           />
         )}

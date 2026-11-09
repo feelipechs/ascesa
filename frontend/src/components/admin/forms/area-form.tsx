@@ -98,7 +98,6 @@ export function AreaForm({ areaId, onSuccess, onCancel }: AreaFormProps) {
             mediaId={field.value ?? ''}
             url={areaData?.coverMedia?.url ?? null}
             onChange={(mediaId) => field.onChange(mediaId)}
-            onRemove={() => field.onChange('')}
             label="Imagem de capa"
           />
         )}

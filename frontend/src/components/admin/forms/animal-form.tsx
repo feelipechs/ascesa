@@ -222,7 +222,6 @@ function AnimalFormInner({ animalSlug, animalData, onSuccess, onCancel }: Animal
             mediaId={field.value ?? ''}
             url={animalData?.coverMedia?.url ?? null}
             onChange={(mediaId) => field.onChange(mediaId)}
-            onRemove={() => field.onChange('')}
             label="Foto principal"
           />
         )}

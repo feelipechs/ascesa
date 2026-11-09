@@ -3,7 +3,7 @@
 import { useImageUpload } from '@/hooks/use-image-upload'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Loader2, Upload, X, ImageIcon } from 'lucide-react'
+import { Loader2, Upload, ImageIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import Image from 'next/image'
 
@@ -11,12 +11,11 @@ interface ImageUploadFieldProps {
   mediaId: string | null | undefined
   url: string | null | undefined
   onChange: (mediaId: string, url: string) => void
-  onRemove: () => void
   label?: string
   placeholder?: string
 }
 
-export function ImageUploadField({ mediaId, url, onChange, onRemove, label, placeholder }: ImageUploadFieldProps) {
+export function ImageUploadField({ mediaId, url, onChange, label, placeholder }: ImageUploadFieldProps) {
   const {
     previewUrl,
     fileInputRef,
@@ -27,7 +26,7 @@ export function ImageUploadField({ mediaId, url, onChange, onRemove, label, plac
     onUpload: (uploadedMediaId, uploadedUrl) => onChange(uploadedMediaId, uploadedUrl),
   })
 
-  const displayUrl = url || previewUrl
+  const displayUrl = previewUrl ?? url
 
   return (
     <div className="flex flex-col gap-2">
@@ -53,15 +52,6 @@ export function ImageUploadField({ mediaId, url, onChange, onRemove, label, plac
             >
               {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
               Trocar
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={onRemove}
-            >
-              <X className="h-4 w-4" />
-              Remover
             </Button>
           </div>
         </div>

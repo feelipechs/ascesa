@@ -202,7 +202,6 @@ function ProjectFormInner({ projectId, projectData, onSuccess, onCancel }: Proje
             mediaId={field.value ?? ''}
             url={projectData?.coverMedia?.url ?? null}
             onChange={(mediaId) => field.onChange(mediaId)}
-            onRemove={() => field.onChange('')}
             label="Imagem de capa"
           />
         )}

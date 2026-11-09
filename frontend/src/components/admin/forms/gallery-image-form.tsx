@@ -68,7 +68,6 @@ export function GalleryImageForm({ context, projectId, animalId, imageId, onSucc
             mediaId={field.value ?? ''}
             url={imageData?.media?.url ?? null}
             onChange={(mediaId) => field.onChange(mediaId)}
-            onRemove={() => field.onChange('')}
             label="Imagem"
           />
         )}

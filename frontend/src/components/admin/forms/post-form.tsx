@@ -183,7 +183,6 @@ export function PostForm({ postId, onSuccess, onCancel, mode = 'sheet' }: PostFo
               mediaId={field.value ?? ''}
               url={postData?.coverMedia?.url ?? null}
               onChange={(mediaId) => field.onChange(mediaId)}
-              onRemove={() => field.onChange('')}
               label="Imagem de capa"
             />
           )}
