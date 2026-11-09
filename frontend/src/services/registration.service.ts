@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/prisma'
 import { calculatePaginationMeta } from '@/lib/pagination'
 import { BusinessError } from '@/lib/api-handler'
-import type { Prisma } from '@/generated/prisma/client'
+import { Prisma } from '@/generated/prisma/client'
 import type {
   UpdateRegistrationInput,
   PublicRegistrationInput,
@@ -80,10 +80,19 @@ export const RegistrationService = {
     return prisma.$transaction(async (tx) => {
       const [project, registrationsCount] = await Promise.all([
         tx.project.findUnique({ where: { id: data.projectId }, select: { vacancies: true } }),
-        tx.registration.count({ where: { projectId: data.projectId } }),
+        // RF_F1: apenas PENDING/APPROVED ocupam vaga — REJECTED libera.
+        tx.registration.count({
+          where: { projectId: data.projectId, status: { not: 'REJECTED' } },
+        }),
       ])
 
-      if (project?.vacancies != null && registrationsCount >= project.vacancies) {
+      // Sem isso, um projectId inválido viraria FK (P2003) traduzida pelo
+      // handler global como "Não é possível excluir..." — sem sentido no POST.
+      if (!project) {
+        throw new BusinessError('Projeto não encontrado', 404)
+      }
+
+      if (project.vacancies != null && registrationsCount >= project.vacancies) {
         throw new BusinessError('Projeto não possui vagas disponíveis', 409)
       }
 
@@ -93,14 +102,23 @@ export const RegistrationService = {
         create: { name: data.name, email: data.email, phone: data.phone },
       })
 
-      return tx.registration.create({
-        data: {
-          volunteerId: volunteer.id,
-          projectId: data.projectId,
-          message: data.message,
-          status: 'PENDING',
-        },
-      })
+      // @@unique([volunteerId, projectId]) — mensagem específica em vez do
+      // 409 genérico do handler global ("Já existe um registro com esses dados").
+      try {
+        return await tx.registration.create({
+          data: {
+            volunteerId: volunteer.id,
+            projectId: data.projectId,
+            message: data.message,
+            status: 'PENDING',
+          },
+        })
+      } catch (err) {
+        if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+          throw new BusinessError('Você já está inscrito neste evento', 409)
+        }
+        throw err
+      }
     })
   },
 
