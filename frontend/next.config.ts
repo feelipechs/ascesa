@@ -3,6 +3,9 @@ import type { NextConfig } from 'next'
 // Rotas em português para SEO/UX, pastas em inglês para organização do código.
 // Ex: /projetos → src/app/(public)/projects/, /animais → src/app/(public)/animals/
 const nextConfig: NextConfig = {
+  // @react-pdf/renderer deve rodar como pacote externo no Node runtime
+  // (see diegomura/react-pdf#3285 — reconciler precisa resolver seu próprio react).
+  serverExternalPackages: ['@react-pdf/renderer'],
   async rewrites() {
     return [
       { source: '/projetos', destination: '/projects' },
