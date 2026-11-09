@@ -24,10 +24,11 @@ type SortableItemChildren = {
 type SortableItemProps = {
   id: string
   as?: React.ElementType
+  className?: string
   children: (props: SortableItemChildren) => ReactNode
 }
 
-export function SortableItem({ id, as: Component = 'div', children }: SortableItemProps) {
+export function SortableItem({ id, as: Component = 'div', className, children }: SortableItemProps) {
   const {
     attributes,
     listeners,
@@ -43,7 +44,7 @@ export function SortableItem({ id, as: Component = 'div', children }: SortableIt
   }
 
   return (
-    <Component ref={setNodeRef} style={style}>
+    <Component ref={setNodeRef} style={style} className={className}>
       {children({ attributes, listeners, isDragging })}
     </Component>
   )

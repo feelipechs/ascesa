@@ -60,5 +60,11 @@ export function usePaymentMethodMutations() {
     onError: (e) => onError(e, 'remover método de pagamento'),
   })
 
-  return { create, update, remove, isPending: create.isPending || update.isPending || remove.isPending }
+  const reorder = useMutation({
+    mutationFn: PaymentMethodsApi.reorder,
+    onSuccess: () => onSuccess('Métodos reordenados!'),
+    onError: (e) => onError(e, 'reordenar métodos'),
+  })
+
+  return { create, update, remove, reorder, isPending: create.isPending || update.isPending || remove.isPending || reorder.isPending }
 }
