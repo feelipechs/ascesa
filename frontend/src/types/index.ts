@@ -357,6 +357,28 @@ export type PaginatedResponse<T> = {
 }
 
 // =============================================================================
+// RELATÓRIOS (funções de saída) — shapes de listagem usados por service/rotas
+// =============================================================================
+
+// RF_S1: `_count.registrations` é a coluna "quantidade de inscrições"
+export type VolunteerReportItem = VolunteerGetPayload<{
+  include: { _count: { select: { registrations: true } } }
+}>
+
+// RF_S2: listagem com dados do projeto (coluna "data do evento") e do voluntário
+export type RegistrationReportItem = RegistrationGetPayload<{
+  include: {
+    volunteer: { select: { name: true; email: true } }
+    project: { select: { title: true; eventDate: true } }
+  }
+}>
+
+// RF_S4: ponto mensal do gráfico (linha do tempo contínua, meses vazios = 0)
+export type MonthlyRegistrationPoint = { month: string; count: number }
+
+export type RegistrationStatusCount = { status: RegistrationStatus; count: number }
+
+// =============================================================================
 // REEXPORTE DE ENUMS — conveniência para importar de um lugar só
 // =============================================================================
 
