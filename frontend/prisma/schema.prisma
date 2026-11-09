@@ -394,9 +394,18 @@ model PaymentMethod {
 model PixConfig {
   id            String        @id
   paymentMethod PaymentMethod @relation(fields: [id], references: [id], onDelete: Cascade)
+  keyType       PixKeyType    @default(CNPJ)
   key           String
   receiverName  String
   receiverCity  String
+}
+
+enum PixKeyType {
+  CPF
+  CNPJ
+  PHONE
+  EMAIL
+  EVP
 }
 
 model BankConfig {
