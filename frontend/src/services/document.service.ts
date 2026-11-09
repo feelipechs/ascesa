@@ -65,11 +65,30 @@ export async function updateDocument(
     categoryId?: string
   }
 ) {
-  return prisma.document.update({
+  // Upload é content-addressed (mesma hash = mesma key em `r2.ts`), então a
+  // URL antiga só pode ser removida do R2 se nenhum outro documento a usar.
+  const current = await prisma.document.findUnique({
+    where: { id },
+    select: { fileUrl: true },
+  })
+
+  const updated = await prisma.document.update({
     where: { id },
     data,
     include: { category: true },
   })
+
+  const oldFileUrl = current?.fileUrl
+  if (oldFileUrl && data.fileUrl && data.fileUrl !== oldFileUrl) {
+    const stillInUse = await prisma.document.count({ where: { fileUrl: oldFileUrl } })
+    if (stillInUse === 0) {
+      await deleteFromR2(oldFileUrl).catch((err) =>
+        console.error('Falha ao remover arquivo antigo do R2:', err)
+      )
+    }
+  }
+
+  return updated
 }
 
 export async function deleteDocument(id: string) {
