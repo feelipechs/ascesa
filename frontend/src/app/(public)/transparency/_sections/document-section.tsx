@@ -1,8 +1,9 @@
 'use client'
 
 import type { ReactNode } from 'react'
+import { Plus } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { AdminActions } from '@/components/admin/admin-actions'
-import { SectionHeading } from '@/components/section-heading'
 import { DocumentCard } from './document-card'
 import { EmptyState } from '@/components/empty-state'
 import type { DocumentWithCategory } from '@/types'
@@ -34,17 +35,31 @@ export function DocumentSection({
 }: DocumentSectionProps) {
   return (
     <section>
-      <div className="flex items-center gap-3 mb-2">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-          {icon}
+      {/* Header local: título encostado no ícone, ações agrupadas à direita, tudo
+          centrado verticalmente. (SectionHeading é próprio para títulos
+          centralizados — aqui ele desalinhava o row.) */}
+      <div className="mb-6 flex items-center justify-between gap-4">
+        <div className="min-w-0 flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+            {icon}
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-2xl font-semibold">{title}</h2>
+            {description && <p className="text-muted-foreground">{description}</p>}
+          </div>
         </div>
-        <SectionHeading
-          title={title}
-          description={description}
-          action={isAuthenticated && onAdd ? { label: 'Adicionar', onClick: onAdd } : undefined}
-        />
-        {isAuthenticated && (onEditCategory || onDeleteCategory) && (
-          <AdminActions onEdit={onEditCategory} onDelete={onDeleteCategory!} />
+        {isAuthenticated && (
+          <div className="flex shrink-0 items-center gap-2">
+            {onAdd && (
+              <Button size="sm" onClick={onAdd}>
+                <Plus className="h-4 w-4 mr-2" />
+                Adicionar
+              </Button>
+            )}
+            {(onEditCategory || onDeleteCategory) && (
+              <AdminActions onEdit={onEditCategory} onDelete={onDeleteCategory!} />
+            )}
+          </div>
         )}
       </div>
       {documents.length > 0 ? (
