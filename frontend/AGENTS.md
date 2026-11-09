@@ -463,7 +463,10 @@ Filtros usam URL searchParams (não useState). O hook retorna os filtros como pa
 - Gerenciado inline nas seções públicas via `AdminSheet` + `AdminActions`
 
 **PaymentMethod + PixConfig + BankConfig**
-- `PaymentMethod`: tipo (PIX, BANK_TRANSFER, CASH), label, instruções, isActive, displayOrder
+- `PaymentMethod`: tipo (PIX, BANK_TRANSFER, CASH — imutável após criação), label, instruções, order
+- `PixConfig`: `keyType` (CPF, CNPJ, PHONE, EMAIL, EVP — imutável após criação); chave salva normalizada (só dígitos / minúsculas), exibida formatada via `formatPixKey()`
+- Validação de chave é só plausibilidade (formato + dígitos verificadores em `src/lib/pix-key.ts`) — não prova existência/titularidade (DICT é restrito, sem API pública)
+- Ordem gerenciada exclusivamente via `PATCH /reorder` (drag-and-drop no `/doacoes`); `create` anexa no fim (`max+1`); sem campo `order` no formulário nem nos schemas de create/update
 - Se tipo PIX: tem `PixConfig` 1:1 (key, receiverName, receiverCity) — PK compartilhada
 - Se tipo BANK_TRANSFER: tem `BankConfig` 1:1 (bankName, agency, account, accountType) — PK compartilhada
 - `onDelete: Cascade` de PaymentMethod remove PixConfig/BankConfig
