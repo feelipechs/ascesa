@@ -49,7 +49,7 @@ import type { PostGetPayload } from '@/generated/prisma/models/Post'
 import type { AnimalGetPayload } from '@/generated/prisma/models/Animal'
 import type { PaymentMethodGetPayload } from '@/generated/prisma/models/PaymentMethod'
 import type { FiscalNoteGetPayload } from '@/generated/prisma/models/FiscalNote'
-import type { GalleryContext, Role, RegistrationStatus, AnimalSpecies, AnimalSize, AnimalAgeRange } from '@/generated/prisma/enums'
+import type { GalleryContext, Role, RegistrationStatus, AnimalSpecies, AnimalSize, AnimalAgeRange, AnimalStatus } from '@/generated/prisma/enums'
 
 // ---------------------------------------------------------------------------
 // Helper interno — evita repetir o select de mídia em todo lugar
@@ -378,8 +378,35 @@ export type MonthlyRegistrationPoint = { month: string; count: number }
 
 export type RegistrationStatusCount = { status: RegistrationStatus; count: number }
 
+// Respostas das rotas de relatório (tela, format=json): mesma paginação de
+// PaginatedResponse + flag de truncamento da exportação (spec: avisar usuário).
+export type VolunteersReportResponse = PaginatedResponse<VolunteerReportItem> & {
+  truncated: boolean
+}
+
+export type RegistrationsReportResponse = PaginatedResponse<RegistrationReportItem> & {
+  byStatus: RegistrationStatusCount[]
+  byProject: { title: string; count: number }[]
+  truncated: boolean
+}
+
+// RF_S3: o sistema não registra adoções — resumo cobre status atual + espécie
+export type AnimalsReportResponse = PaginatedResponse<AnimalListItem> & {
+  byStatus: { status: AnimalStatus; count: number }[]
+  bySpecies: { species: AnimalSpecies; count: number }[]
+  truncated: boolean
+}
+
+// RF_S4: agregação mensal (sem paginação — um ponto por mês)
+export type MonthlyReportResponse = {
+  months: MonthlyRegistrationPoint[]
+  total: number
+  peak: MonthlyRegistrationPoint | null
+  truncated: boolean
+}
+
 // =============================================================================
-// REEXPORTE DE ENUMS — conveniência para importar de um lugar só
+// REEXPORT DE ENUMS — conveniência para importar de um lugar só
 // =============================================================================
 
-export type { Role, RegistrationStatus, GalleryContext, AnimalSpecies, AnimalSize, AnimalAgeRange }
+export type { Role, RegistrationStatus, GalleryContext, AnimalSpecies, AnimalStatus, AnimalSize, AnimalAgeRange }

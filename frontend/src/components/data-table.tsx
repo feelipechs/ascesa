@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 
 import type {
   ColumnDef,
@@ -32,6 +32,7 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
@@ -59,6 +60,17 @@ type ServerPaginationProps = {
   onSearchChange?: (value: string) => void
 }
 
+// Exportação server-side dos relatórios (RF_S*): o servidor gera o arquivo
+// completo (todos os registros do filtro) — oposto do botão "Exportar" padrão,
+// que baixa apenas a página atual no cliente. Quando presente, o botão
+// padrão é substituído pelo dropdown PDF/CSV.
+type ServerExportProps = {
+  onExport: (format: 'pdf' | 'csv') => void
+  exporting: boolean
+  /** `true` quando a listagem está vazia (spec: export desabilitado). */
+  disabled?: boolean
+}
+
 type DataTableProps<TData> = {
   columns: ColumnDef<TData>[]
   data: TData[]
@@ -66,6 +78,7 @@ type DataTableProps<TData> = {
   onRowClick?: (row: TData) => void
   enableRowSelection?: boolean
   serverPagination?: ServerPaginationProps
+  serverExport?: ServerExportProps
 }
 
 export function DataTable<TData>({
@@ -75,15 +88,24 @@ export function DataTable<TData>({
   onRowClick,
   enableRowSelection,
   serverPagination,
+  serverExport,
 }: DataTableProps<TData>) {
   const isServer = !!serverPagination
   const [searchValue, setSearchValue] = useState('')
 
   const onServerSearch = serverPagination?.onSearchChange
+  // Guarda do último valor enviado: impede re-disparo redundante (ex.: campo
+  // vazio a cada render) reescrevendo a URL de relatórios via router.replace.
+  const lastSentSearchRef = useRef('')
 
   useEffect(() => {
     if (!isServer || !onServerSearch) return
-    const timer = setTimeout(() => onServerSearch(searchValue), 300)
+    const timer = setTimeout(() => {
+      if (searchValue !== lastSentSearchRef.current) {
+        lastSentSearchRef.current = searchValue
+        onServerSearch(searchValue)
+      }
+    }, 300)
     return () => clearTimeout(timer)
   }, [searchValue, isServer, onServerSearch])
 
@@ -246,10 +268,41 @@ export function DataTable<TData>({
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Button variant="outline" onClick={exportToCSV}>
-            <Download className="mr-2 h-4 w-4" />
-            Exportar
-          </Button>
+          {serverExport ? (
+            // Relatórios: PDF/CSV gerados no servidor com TODOS os registros
+            // do filtro (spec EXPORT_FULL), não só a página exibida.
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  disabled={serverExport.disabled || serverExport.exporting}
+                >
+                  {!serverExport.exporting && <Download className="mr-2 h-4 w-4" />}
+                  {serverExport.exporting ? 'Gerando...' : 'Exportar'}
+                  <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  className="cursor-pointer"
+                  onClick={() => serverExport.onExport('pdf')}
+                >
+                  PDF
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="cursor-pointer"
+                  onClick={() => serverExport.onExport('csv')}
+                >
+                  CSV (Excel)
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button variant="outline" onClick={exportToCSV}>
+              <Download className="mr-2 h-4 w-4" />
+              Exportar
+            </Button>
+          )}
         </div>
       </div>
 
