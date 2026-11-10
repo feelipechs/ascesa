@@ -146,6 +146,17 @@ Voluntários inline nos cards de projeto, com Select disparando mutação imedia
 - Avaliação em lote (RF_F2): `PATCH /api/registrations/batch` → `RegistrationService.updateManyStatus()` com `$transaction` (tudo-ou-nada por projeto); emails disparados fora da transação com `notifyFailures`
 - Inscrição pública (RF_F1): `POST /api/registrations` transacional (upsert voluntário + create); honeypot `website` (400 genérico se preenchido); rate limit 5 req/min por IP (ver `src/lib/rate-limit.ts`)
 
+## Relatórios (funções de saída RF_S1–RF_S4)
+
+- Páginas: `/admin/reports` (índice) + `/admin/reports/{volunteers,registrations,animals,monthly}`; entrada única "Relatórios" no sidebar.
+- O MESMO par de rota atende tela (`format=json`, paginada) e export (`format=csv|pdf`, completa — teto `MAX_EXPORT_ROWS` com aviso `truncated`). Total garantido igual em tela/PDF/CSV porque o service centraliza o `where`.
+- Filtros por URL (hooks `hooks/use-*-report-filter.ts`) são a fonte única: tela, PDF e CSV recebem a mesma query. Schemas Zod compartilhados em `src/schemas/report.schema.ts`.
+- `DataTable` ganhou a prop **opcional** `serverExport` (dropdown PDF/CSV no servidor) — telas sem a prop mantêm o botão "Exportar" client-side original.
+- CSV pt-BR: BOM UTF-8, separador `;`, escape de aspas e guard de CSV injection (`'` prefixo em `= + - @`) via `src/lib/csv.ts`; nome de arquivo `relatorio-<key>-AAAA-MM-DD.ext` via `src/lib/report-filename.ts`.
+- PDF via `@react-pdf/renderer` (`serverExternalPackages` em `next.config.ts`, `runtime = 'nodejs'` nas rotas de relatório); layout compartilhado em `src/lib/pdf/report-pdf.tsx` (constante `ORG_NAME`).
+- Dates/fuso: agregação do RF_S4 e formatações em `America/Sao_Paulo`; `COUNT(*)::int` no `$queryRaw` (pg entregaria bigint como string).
+- LGPD: `Registration.message` não vai para telas/exports dos relatórios; exports logam usuário/relatório/filtros no server log.
+
 ## Máscara de telefone
 
 - Padrão: `MaskInput` (`src/components/ui/mask-input.tsx`) + `Controller` do RHF + máscara de `src/lib/mask-patterns.ts` (`brPhoneMask`, `cnpjMask`, `accessKeyMask`)

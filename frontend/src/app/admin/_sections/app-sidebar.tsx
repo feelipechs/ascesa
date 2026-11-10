@@ -9,6 +9,7 @@ import {
   Settings,
   PawPrint,
   CircleHelp,
+  ClipboardList,
 } from 'lucide-react'
 
 import { NavMain } from './nav-main'
@@ -28,6 +29,7 @@ const navMain = [
   { title: 'Dashboard', url: '/admin', icon: LayoutDashboard },
   { title: 'Projetos', url: '/admin/projects', icon: CalendarCheck },
   { title: 'Voluntários', url: '/admin/volunteers', icon: UserPlus },
+  { title: 'Relatórios', url: '/admin/reports', icon: ClipboardList },
   { title: 'Usuários', url: '/admin/users', icon: Users },
   { title: 'Notas Fiscais', url: '/admin/fiscal-notes', icon: Receipt },
   { title: 'Configurações', url: '/admin/settings', icon: Settings },
