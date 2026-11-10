@@ -54,3 +54,6 @@ export const statusBadgeConfig: Record<string, StatusBadge> = {
 export const statusLabels: Record<string, string> = Object.fromEntries(
   Object.entries(statusBadgeConfig).map(([value, badge]) => [value, badge.label]),
 )
+
+export const genderOptions = Object.entries(genderLabels).map(([value, label]) => ({ value, label }))
+export const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({ value, label }))
