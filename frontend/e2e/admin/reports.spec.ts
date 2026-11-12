@@ -39,6 +39,25 @@ test.describe('Relatório de Voluntários', () => {
     await option.click()
   }
 
+  // Radix DropdownMenu + remount do keepPreviousData: o menu pode fechar
+  // entre abrir e clicar no item. helper faz retry: abrir → item visível →
+  // clicar → download iniciado. Qualquer falha reinicia o ciclo.
+  async function exportAndAwaitDownload(page: Page, itemName: RegExp | string) {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try {
+        const downloadPromise = page.waitForEvent('download', { timeout: 8000 })
+        await page.getByRole('button', { name: /exportar/i }).click()
+        const item = page.getByRole('menuitem', { name: itemName })
+        await expect(item).toBeVisible({ timeout: 2000 })
+        await item.click()
+        return await downloadPromise
+      } catch {
+        // re-render fechou o menu ou download demorou — tenta de novo
+      }
+    }
+    throw new Error('download de exportação não iniciou')
+  }
+
   test('carrega tabela com o voluntário do seed', async ({ page }) => {
     await page.goto('/admin/reports/volunteers')
     await expect(page.getByRole('heading', { name: /voluntários/i })).toBeVisible()
@@ -78,13 +97,10 @@ test.describe('Relatório de Voluntários', () => {
     await page.goto('/admin/reports/volunteers')
     await expect(page.getByText('Ana Lima').first()).toBeVisible({ timeout: 15000 })
 
-    await page.getByRole('button', { name: /exportar/i }).click()
-    await page.getByRole('menuitem', { name: 'PDF' }).click()
-
-    const download = page.waitForEvent('download', { timeout: 30000 })
-      .then((d) => ({ kind: 'download' as const, value: d }))
-      .catch(() => ({ kind: 'error' as const }))
-    const result = await download
+    const result = await exportAndAwaitDownload(page, 'PDF').then(
+      (d) => ({ kind: 'download' as const, value: d }),
+      () => ({ kind: 'error' as const }),
+    )
     if (result.kind === 'error') throw new Error('download não iniciou')
 
     // Nome segue a spec: relatorio-<key>-AAAA-MM-DD.<ext>
@@ -95,15 +111,8 @@ test.describe('Relatório de Voluntários', () => {
     await page.goto('/admin/reports/volunteers')
     await expect(page.getByText('Ana Lima').first()).toBeVisible({ timeout: 15000 })
 
-    await page.getByRole('button', { name: /exportar/i }).click()
-    await page.getByRole('menuitem', { name: /csv/i }).click()
-
-    const download = await page
-      .waitForEvent('download', { timeout: 30000 })
-      .catch(() => null)
-      .then((d) => d)
-
-    expect(download?.suggestedFilename()).toMatch(/^relatorio-voluntarios-\d{4}-\d{2}-\d{2}\.csv$/)
+    const download = await exportAndAwaitDownload(page, /csv/i)
+    expect(download.suggestedFilename()).toMatch(/^relatorio-voluntarios-\d{4}-\d{2}-\d{2}\.csv$/)
   })
 })
 
@@ -124,14 +133,18 @@ test.describe('Relatório de Inscrições por Projeto', () => {
     await page.goto('/admin/reports/registrations')
     await expect(page.getByText(/Total de/).first()).toBeVisible({ timeout: 15000 })
 
-    const from = page.getByLabel('Inscrições a partir de')
-    const to = page.getByLabel('Inscrições até')
-    // Apenas garantimos que a data atualiza a URL com o parâmetro (a rota
-    // rejeita range invertido — validado por curl/teste de API).
-    await from.fill('2026-01-01')
-    await expect(page).toHaveURL(/from=2026-01-01/)
-    await to.fill('2026-12-31')
-    await expect(page).toHaveURL(/to=2026-12-31/)
+    // DateRangePicker (Popover + Calendar): clica dois dias do mês corrente.
+    // O <td> do calendário recebe data-day="AAAA-MM-DD" (ISO) — seletor estável.
+    const now = new Date()
+    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+    const from = `${ym}-01`
+    const to = `${ym}-02`
+
+    await page.getByRole('button', { name: 'Período de inscrição' }).click()
+    await page.locator(`td[data-day="${from}"] button`).click()
+    await expect(page).toHaveURL(new RegExp(`from=${from}`))
+    await page.locator(`td[data-day="${to}"] button`).click()
+    await expect(page).toHaveURL(new RegExp(`to=${to}`))
   })
 })
 
@@ -161,9 +174,21 @@ test.describe('Evolução Mensal de Inscrições', () => {
     await page.goto('/admin/reports/monthly')
     await expect(page.getByText(/inscrições no período/)).toBeVisible({ timeout: 15000 })
 
-    await page.getByLabel('Mês inicial').fill('2025-11')
-    await expect(page).toHaveURL(/fromMonth=2025-11/)
-    await page.getByLabel('Mês final').fill('2026-10')
-    await expect(page).toHaveURL(/toMonth=2026-10/)
+    // MonthRangePicker: 1º clique marca o mês inicial, 2º o final (mesmo ano
+    // = ambos visíveis no painel padrão). Botões usam aria-label "MMM de AAAA".
+    const now = new Date()
+    const year = now.getFullYear()
+    const monthNames = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ']
+    const currentMonth = now.getMonth() // 0-based
+    const first = monthNames[currentMonth]
+    const second = monthNames[Math.min(currentMonth + 1, 11)]
+    const firstYm = `${year}-${String(currentMonth + 1).padStart(2, '0')}`
+    const secondYm = `${year}-${String(Math.min(currentMonth + 2, 12)).padStart(2, '0')}`
+
+    await page.getByRole('button', { name: 'Período mensal' }).click()
+    await page.getByRole('button', { name: `${first} de ${year}` }).click()
+    await expect(page).toHaveURL(new RegExp(`fromMonth=${firstYm}`))
+    await page.getByRole('button', { name: `${second} de ${year}` }).click()
+    await expect(page).toHaveURL(new RegExp(`toMonth=${secondYm}`))
   })
 })

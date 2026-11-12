@@ -40,6 +40,8 @@ export type ReportPdfSummaryLine = { label: string; value: string }
 export type ReportPdfChart = {
   title: string
   items: { label: string; value: number }[]
+  /** Nota exibida sob o título (ex.: legenda de escala do gráfico mensal). */
+  caption?: string
 }
 
 export type ReportPdfDoc = {
@@ -86,6 +88,11 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: BORDER,
     paddingBottom: 2,
+  },
+  chartCaption: {
+    fontSize: 7.5,
+    color: BRAND_FOREGROUND,
+    marginBottom: 4,
   },
   filterLine: {
     fontSize: 8.5,
@@ -222,6 +229,7 @@ function ReportDoc({ title, generatedAt, generatedBy, filters, columns, rows, su
         {chart && rows.length > 0 && chart.items.length > 0 && (
           <>
             <Text style={styles.sectionTitle}>{chart.title}</Text>
+            {chart.caption && <Text style={styles.chartCaption}>{chart.caption}</Text>}
             <BarChart items={chart.items} />
           </>
         )}

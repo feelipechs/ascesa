@@ -42,6 +42,9 @@ export function useMonthlyReportFilter() {
     baseFilters,
     handleFromMonthChange: (value: string) => setFilter({ fromMonth: value || null }),
     handleToMonthChange: (value: string) => setFilter({ toMonth: value || null }),
+    /** Intervalo completo em UMA navegação (MonthRangePicker emite os dois juntos). */
+    handleMonthRangeChange: (range: { fromMonth?: string; toMonth?: string }) =>
+      setFilter({ fromMonth: range.fromMonth || null, toMonth: range.toMonth || null }),
     handleProjectChange: (value: string) => setFilter({ projectId: value }),
   }
 }

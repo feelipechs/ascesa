@@ -113,6 +113,11 @@ export async function GET(req: NextRequest) {
       summary: summaryLines,
       chart: {
         title: 'Inscrições por mês',
+        // Legenda de escala: as barras são proporcionais ao MÊS DE PICO (não ao
+        // total do período) — evita a leitura de "barra cheia = quase tudo".
+        caption: result.peak
+          ? `Escala: barras proporcionais ao mês de maior volume (${monthLabel(result.peak.month)} = ${result.peak.count}).`
+          : undefined,
         items: result.months.map((point) => ({
           label: monthLabel(point.month),
           value: point.count,

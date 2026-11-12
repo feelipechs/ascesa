@@ -9,7 +9,7 @@
 
 import { useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
-import { Bar, BarChart, ResponsiveContainer } from 'recharts'
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from 'recharts'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -174,7 +174,23 @@ export function AnimalsReportContent() {
                     label: speciesLabels[item.species] ?? item.species,
                     count: item.count,
                   }))}
+                  margin={{ left: -16, right: 8 }}
                 >
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
+                  <XAxis
+                    dataKey="label"
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                    tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    width={40}
+                    tickLine={false}
+                    axisLine={false}
+                    tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }}
+                  />
                   <ChartTooltip content={<ChartTooltipContent />} />
                   <Bar
                     dataKey="count"
@@ -217,6 +233,9 @@ export function AnimalsReportContent() {
             columns={columns}
             data={rows}
             enableRowSelection
+            // Sem busca server-side neste relatório: o campo embutido não
+            // teria efeito (modo servidor ignora o filtro local).
+            hideSearch
             serverPagination={{
               totalRows: total,
               pageIndex: filter.currentPage - 1,

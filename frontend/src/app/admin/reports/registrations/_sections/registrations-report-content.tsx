@@ -12,7 +12,7 @@ import { toast } from 'sonner'
 import { DataTable } from '@/components/data-table'
 import { EmptyState } from '@/components/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Input } from '@/components/ui/input'
+import { DateRangePicker } from '@/components/ui/date-picker'
 import { Badge } from '@/components/ui/badge'
 import {
   Select,
@@ -132,27 +132,12 @@ export function RegistrationsReportContent() {
             ))}
           </SelectContent>
         </Select>
-        <div className="flex items-center gap-2">
-          <Input
-            type="date"
-            className="md:w-36"
-            aria-label="Inscrições a partir de"
-            title="Inscrições a partir de"
-            value={filter.from}
-            max={filter.to || undefined}
-            onChange={(e) => filter.handleFromChange(e.target.value)}
-          />
-          <span className="text-muted-foreground text-sm">até</span>
-          <Input
-            type="date"
-            className="md:w-36"
-            aria-label="Inscrições até"
-            title="Inscrições até"
-            value={filter.to}
-            min={filter.from || undefined}
-            onChange={(e) => filter.handleToChange(e.target.value)}
-          />
-        </div>
+        <DateRangePicker
+          className="md:w-64"
+          ariaLabel="Período de inscrição"
+          value={{ from: filter.from || undefined, to: filter.to || undefined }}
+          onChange={filter.handleRangeChange}
+        />
       </div>
 
       {isLoading ? (
@@ -188,6 +173,9 @@ export function RegistrationsReportContent() {
             columns={columns}
             data={rows}
             enableRowSelection
+            // Sem busca server-side neste relatório: o campo embutido não
+            // teria efeito (modo servidor ignora o filtro local).
+            hideSearch
             serverPagination={{
               totalRows: total,
               pageIndex: filter.currentPage - 1,

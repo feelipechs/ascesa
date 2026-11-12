@@ -56,6 +56,9 @@ export function useRegistrationsReportFilter() {
     handleStatusChange: (value: string) => setFilter({ status: value }),
     handleFromChange: (value: string) => setFilter({ from: value || null }),
     handleToChange: (value: string) => setFilter({ to: value || null }),
+    /** Intervalo completo em UMA navegação (DateRangePicker emite os dois juntos). */
+    handleRangeChange: (range: { from?: string; to?: string }) =>
+      setFilter({ from: range.from || null, to: range.to || null }),
     handlePageChange: (page: number) => setFilter({ page: page === 1 ? null : String(page) }),
   }
 }

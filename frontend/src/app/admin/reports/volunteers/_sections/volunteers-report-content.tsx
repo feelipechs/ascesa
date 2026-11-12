@@ -13,6 +13,7 @@ import { toast } from 'sonner'
 import { DataTable } from '@/components/data-table'
 import { EmptyState } from '@/components/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
+import { DateRangePicker } from '@/components/ui/date-picker'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -139,27 +140,12 @@ export function VolunteersReportContent() {
             ))}
           </SelectContent>
         </Select>
-        <div className="flex items-center gap-2">
-          <Input
-            type="date"
-            className="md:w-36"
-            aria-label="Cadastro a partir de"
-            title="Cadastro a partir de"
-            value={filter.from}
-            max={filter.to || undefined}
-            onChange={(e) => filter.handleFromChange(e.target.value)}
-          />
-          <span className="text-muted-foreground text-sm">até</span>
-          <Input
-            type="date"
-            className="md:w-36"
-            aria-label="Cadastros até"
-            title="Cadastros até"
-            value={filter.to}
-            min={filter.from || undefined}
-            onChange={(e) => filter.handleToChange(e.target.value)}
-          />
-        </div>
+        <DateRangePicker
+          className="md:w-64"
+          ariaLabel="Período de cadastro"
+          value={{ from: filter.from || undefined, to: filter.to || undefined }}
+          onChange={filter.handleRangeChange}
+        />
       </div>
 
       {isLoading ? (
@@ -189,6 +175,9 @@ export function VolunteersReportContent() {
             columns={columns}
             data={rows}
             enableRowSelection
+            // A busca vive na barra de filtros (fonte única: URL) — o campo
+            // embutido do DataTable duplicaria o mesmo parâmetro.
+            hideSearch
             serverPagination={{
               totalRows: total,
               pageIndex: filter.currentPage - 1,

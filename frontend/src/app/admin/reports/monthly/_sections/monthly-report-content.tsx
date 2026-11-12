@@ -8,7 +8,7 @@
 
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { Bar, BarChart, ResponsiveContainer } from 'recharts'
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from 'recharts'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -19,7 +19,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
-import { Input } from '@/components/ui/input'
+import { MonthRangePicker } from '@/components/ui/date-picker'
 import { EmptyState } from '@/components/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -73,27 +73,12 @@ export function MonthlyReportContent() {
 
       {/* Filtros compartilhados — a MESMA query alimenta tela + PDF + CSV */}
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        <div className="flex items-center gap-2">
-          <Input
-            type="month"
-            className="md:w-40"
-            aria-label="Mês inicial"
-            title="Mês inicial"
-            value={filter.fromMonth}
-            max={filter.toMonth || undefined}
-            onChange={(e) => filter.handleFromMonthChange(e.target.value)}
-          />
-          <span className="text-muted-foreground text-sm">até</span>
-          <Input
-            type="month"
-            className="md:w-40"
-            aria-label="Mês final"
-            title="Mês final"
-            value={filter.toMonth}
-            min={filter.fromMonth || undefined}
-            onChange={(e) => filter.handleToMonthChange(e.target.value)}
-          />
-        </div>
+        <MonthRangePicker
+          className="md:w-64"
+          ariaLabel="Período mensal"
+          value={{ fromMonth: filter.fromMonth || undefined, toMonth: filter.toMonth || undefined }}
+          onChange={filter.handleMonthRangeChange}
+        />
         <Select value={filter.projectId} onValueChange={filter.handleProjectChange}>
           <SelectTrigger className="md:w-52">
             <SelectValue placeholder="Projeto/evento" />
@@ -131,7 +116,27 @@ export function MonthlyReportContent() {
                       label: monthLabel(point.month),
                       count: point.count,
                     }))}
+                    margin={{ left: -16, right: 8 }}
                   >
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
+                    <XAxis
+                      dataKey="label"
+                      tickLine={false}
+                      axisLine={false}
+                      // 12 meses não cabem com rótulo completo: inclina.
+                      angle={-35}
+                      textAnchor="end"
+                      height={48}
+                      interval={0}
+                      tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}
+                    />
+                    <YAxis
+                      allowDecimals={false}
+                      width={40}
+                      tickLine={false}
+                      axisLine={false}
+                      tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }}
+                    />
                     <ChartTooltip content={<ChartTooltipContent />} />
                     <Bar
                       dataKey="count"
