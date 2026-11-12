@@ -79,6 +79,17 @@ type DataTableProps<TData> = {
   enableRowSelection?: boolean
   serverPagination?: ServerPaginationProps
   serverExport?: ServerExportProps
+  /**
+   * Esconde o campo "Pesquisar..." embutido (ex.: quando a tela já tem o
+   * filtro próprio na barra acima, como os relatórios S1–S3).
+   */
+  hideSearch?: boolean
+  /**
+   * Export client-side legado (CSV da página atual, vírgula, sem BOM) —
+   * OCULTO por padrão; os relatórios usam `serverExport` e as demais telas
+   * foram migradas para os relatórios. Passar `true` para reativar.
+   */
+  clientExport?: boolean
 }
 
 export function DataTable<TData>({
@@ -89,6 +100,8 @@ export function DataTable<TData>({
   enableRowSelection,
   serverPagination,
   serverExport,
+  hideSearch,
+  clientExport = false,
 }: DataTableProps<TData>) {
   const isServer = !!serverPagination
   const [searchValue, setSearchValue] = useState('')
@@ -231,18 +244,25 @@ export function DataTable<TData>({
   return (
     <div className="w-full space-y-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Pesquisar..."
-            value={isServer ? searchValue : globalFilter}
-            onChange={(e) => {
-              if (isServer) setSearchValue(e.target.value)
-              else setGlobalFilter(e.target.value)
-            }}
-            className="pl-9"
-          />
-        </div>
+        {/*
+         * Busca embutida: oculta apenas com hideSearch (telas que têm filtro
+         * próprio na barra acima, como o S1). Em telas CRUD o comportamento
+         * original é preservado — testes dependem do campo existir.
+         */}
+        {!hideSearch && (
+          <div className="relative flex-1 max-w-sm">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Pesquisar..."
+              value={isServer ? searchValue : globalFilter}
+              onChange={(e) => {
+                if (isServer) setSearchValue(e.target.value)
+                else setGlobalFilter(e.target.value)
+              }}
+              className="pl-9"
+            />
+          </div>
+        )}
 
         <div className="flex items-center gap-2">
           <DropdownMenu>
@@ -297,12 +317,14 @@ export function DataTable<TData>({
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          ) : (
+          ) : clientExport ? (
+            // Export legado (client-side, só a página atual, vírgula, sem BOM).
+            // Oculto por padrão — inferior ao export dos relatórios; opt-in.
             <Button variant="outline" onClick={exportToCSV}>
               <Download className="mr-2 h-4 w-4" />
               Exportar
             </Button>
-          )}
+          ) : null}
         </div>
       </div>
 
