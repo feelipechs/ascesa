@@ -22,17 +22,20 @@ test.describe('Admin Notas Fiscais', () => {
   })
 
   test('cria nota fiscal tipo Nota Detalhada via API', async ({ page }) => {
+    // CNPJ válido canônico (11.222.333/0001-81) — a validação rejeita dígitos
+    // repetidos (ex.: 00.000.000/0000-00), então não pode ser usado aqui.
     const resp = await page.request.post('/api/fiscal-notes', {
       data: {
         type: 'DETAILED',
-        cnpj: '00.000.000/0000-00',
+        cnpj: '11.222.333/0001-81',
         coo: '123456',
         amount: 1500.0,
       },
     })
     expect(resp.ok()).toBeTruthy()
+    // A tabela exibe o CNPJ como está no banco (só dígitos, sem máscara).
     await page.goto('/admin/fiscal-notes')
-    await expect(page.getByText('00.000.000/0000-00').first()).toBeVisible({ timeout: 10000 })
+    await expect(page.getByText('11222333000181').first()).toBeVisible({ timeout: 10000 })
   })
 
   test('valida chave de acesso com 44 dígitos via API', async ({ page }) => {
